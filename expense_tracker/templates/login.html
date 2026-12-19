@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='login.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- Left Panel -->
+        <div class="left-panel">
+
+            <div class="brand">ExpenseTracker</div>
+
+            <h1>Manage your money.<br>Build your future.</h1>
+
+            <p>
+                Track your daily expenses, manage your budget
+                and make smarter financial decisions.
+            </p>
+
+            <div class="balance-card">
+
+                <span>TOTAL BALANCE</span>
+                <h2>₹45,850.00</h2>
+
+                <div class="chart">
+                    <div style="--height: 35%"></div>
+                    <div style="--height: 55%"></div>
+                    <div style="--height: 40%"></div>
+                    <div style="--height: 75%"></div>
+                    <div style="--height: 60%"></div>
+                    <div style="--height: 85%"></div>
+                    <div style="--height: 70%"></div>
+                    <div style="--height: 100%"></div>
+                    <div style="--height: 80%"></div>
+                </div>
+
+                <div class="balance-details">
+
+                    <div>
+                        <span>Income</span>
+                        <h3>₹65,000</h3>
+                    </div>
+
+                    <div>
+                        <span>Expenses</span>
+                        <h3>₹19,150</h3>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="tagline">
+                Your money. Your goals. Your future.
+            </p>
+
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+
+            <div class="welcome-icon">👋</div>
+
+            <h2>Welcome back!</h2>
+
+            <p class="subtitle">
+                Sign in to continue to your Expense Tracker.
+            </p>
+
+            <!-- Display Error Messages -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="error-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form action="{{ url_for('login') }}" method="POST">
+
+                <!-- Email -->
+                <div class="form-group">
+
+                    <label for="email">Email address</label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           autocomplete="email"
+                           required>
+
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="password-container">
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required>
+
+                        <button type="button"
+                                class="toggle-password"
+                                onclick="togglePassword()">
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Login Options -->
+                <div class="login-options">
+
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember">
+                        Remember me
+                    </label>
+
+                    <a href="#">Forgot password?</a>
+
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="login-button">
+                    Sign in
+                </button>
+
+            </form>
+
+            <!-- Registration Link -->
+            <p class="register-link">
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+                    Create account
+                </a>
+            </p>
+
+            <p class="footer-text">
+                Secure and private by design
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Show / Hide Password -->
+    <script>
+
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const button = document.querySelector(".toggle-password");
+
+            if (password.type === "password") {
+
+                password.type = "text";
+                button.textContent = "Hide";
+
+            } else {
+
+                password.type = "password";
+                button.textContent = "Show";
+
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

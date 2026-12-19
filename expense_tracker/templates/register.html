@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | FinanceFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+    <main class="registration-container">
+
+        <!-- Left Section -->
+        <section class="left-panel">
+
+            <div class="hero-content">
+
+                <h1>
+                    Secure your financial
+                    future starting today.
+                </h1>
+
+                <p>
+                    Create your account to access your financial
+                    dashboard, track your expenses and manage
+                    your finances with confidence.
+                </p>
+
+                <div class="dashboard-preview">
+
+                    <img
+                        src="{{ url_for('static', filename='images/dashboard.png') }}"
+                        alt="FinanceFlow Dashboard">
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Right Section -->
+        <section class="right-panel">
+
+            <!-- Brand Logo -->
+            <div class="brand">
+
+                <div class="brand-logo">
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <span class="brand-name">
+                    FinanceFlow
+                </span>
+
+            </div>
+
+
+            <!-- Registration Form -->
+            <div class="form-container">
+
+                <div class="form-header">
+
+                    <h2>Create Account</h2>
+
+                    <p>
+                        Start your journey towards better finances.
+                    </p>
+
+                </div>
+
+
+                <!-- Flask Messages -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+
+                <form action="/register" method="POST">
+
+                    <!-- Full Name -->
+                    <div class="form-group">
+
+                        <label for="full_name">Full Name</label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="text"
+                                id="full_name"
+                                name="full_name"
+                                placeholder="John Doe"
+                                autocomplete="name"
+                                required>
+
+                            <i class="fa-regular fa-user"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Email -->
+                    <div class="form-group">
+
+                        <label for="email">Email</label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="name@company.com"
+                                autocomplete="email"
+                                required>
+
+                            <i class="fa-regular fa-envelope"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Mobile Number -->
+                    <div class="form-group">
+
+                        <label for="mobile">Mobile Number</label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="tel"
+                                id="mobile"
+                                name="mobile"
+                                placeholder="Enter mobile number"
+                                autocomplete="tel"
+                                pattern="[6-9][0-9]{9}"
+                                maxlength="10"
+                                required>
+
+                            <i class="fa-solid fa-phone"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Password -->
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                aria-label="Show password"
+                                onclick="togglePassword('password', this)">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+
+                        <label for="confirm_password">
+                            Confirm Password
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Enter confirm password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                aria-label="Show confirm password"
+                                onclick="togglePassword('confirm_password', this)">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Terms and Conditions -->
+                    <div class="terms-container">
+
+                        <input
+                            type="checkbox"
+                            id="terms"
+                            name="terms"
+                            required>
+
+                        <label for="terms">
+                            I agree to the
+                            <span class="policy-text">Terms of Service</span>
+                            and
+                            <span class="policy-text">Privacy Policy</span>
+                        </label>
+
+                    </div>
+
+
+                    <!-- Register Button -->
+                    <button type="submit" class="register-btn">
+                        Create Account
+                    </button>
+
+                </form>
+
+
+                <!-- Social Login -->
+                <div class="divider">
+                    <span>Or sign up with</span>
+                </div>
+
+                <div class="social-buttons">
+
+                    <button type="button"
+                            class="social-btn"
+                            disabled
+                            title="Coming soon">
+
+                        <i class="fa-brands fa-google"></i>
+                        Google
+
+                    </button>
+
+                    <button type="button"
+                            class="social-btn"
+                            disabled
+                            title="Coming soon">
+
+                        <i class="fa-brands fa-apple"></i>
+                        Apple
+
+                    </button>
+
+                </div>
+
+
+                <!-- Login Link -->
+                <p class="login-text">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Sign in</a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Password Visibility -->
+    <script>
+
+        function togglePassword(inputId, button) {
+
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector("i");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+                icon.classList.replace("fa-eye", "fa-eye-slash");
+                button.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                input.type = "password";
+                icon.classList.replace("fa-eye-slash", "fa-eye");
+                button.setAttribute("aria-label", "Show password");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

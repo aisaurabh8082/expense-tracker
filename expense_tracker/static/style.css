@@ -1,0 +1,472 @@
+
+/* =========================
+   Global Styles
+========================= */
+
+:root {
+    --primary-color: #315bd6;
+    --primary-hover: #254bc0;
+    --background-color: #f5f6fa;
+    --text-primary: #111827;
+    --text-secondary: #64748b;
+    --border-color: #d9dee7;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background-color);
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* =========================
+   Main Layout
+========================= */
+
+.registration-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* =========================
+   Left Panel
+========================= */
+
+.left-panel {
+    width: 50%;
+    background: var(--primary-color);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 40px;
+}
+
+.hero-content {
+    width: 100%;
+    max-width: 650px;
+}
+
+.hero-content h1 {
+    font-size: clamp(32px, 4vw, 58px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    margin-bottom: 22px;
+}
+
+.hero-content p {
+    font-size: 19px;
+    line-height: 1.5;
+    color: #e0e7ff;
+    max-width: 550px;
+}
+
+.dashboard-preview {
+    margin-top: 65px;
+    display: flex;
+    justify-content: center;
+}
+
+.dashboard-preview img {
+    width: 90%;
+    max-width: 560px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+}
+
+
+/* =========================
+   Right Panel
+========================= */
+
+.right-panel {
+    width: 50%;
+    background: var(--background-color);
+    padding: 32px 40px 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-logo {
+    position: relative;
+    width: 40px;
+    height: 40px;
+}
+
+.brand-logo span {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+}
+
+.brand-logo span:first-child {
+    background: #315bd6;
+    top: 0;
+    left: 0;
+    z-index: 2;
+}
+
+.brand-logo span:last-child {
+    background: #8da6ef;
+    bottom: 0;
+    right: 0;
+}
+
+.brand-name {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+
+/* =========================
+   Registration Form
+========================= */
+
+.form-container {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding-top: 30px;
+    padding-bottom: 15px;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.form-header h2 {
+    color: var(--primary-color);
+    font-size: 34px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.form-header p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+
+/* =========================
+   Input Fields
+========================= */
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper input {
+    width: 100%;
+    height: 50px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    padding: 0 44px 0 15px;
+    font-size: 14px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-wrapper input::placeholder {
+    color: #94a3b8;
+}
+
+.input-wrapper input:hover {
+    border-color: #94a3b8;
+}
+
+.input-wrapper input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(49, 91, 214, 0.12);
+}
+
+.input-wrapper > i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    color: #94a3b8;
+    font-size: 16px;
+}
+
+.password-toggle:hover {
+    color: var(--primary-color);
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.login-link a {
+    color: #18764f;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================
+   Terms and Conditions
+========================= */
+
+.terms-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 18px 0 22px;
+}
+
+.terms-container input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--primary-color);
+    margin-top: 2px;
+    cursor: pointer;
+}
+
+.terms-container label {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.policy-text {
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+
+/* =========================
+   Register Button
+========================= */
+
+.register-btn {
+    width: 100%;
+    height: 48px;
+    background: var(--primary-color);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.register-btn:hover {
+    background: var(--primary-hover);
+}
+
+.register-btn:active {
+    transform: scale(0.99);
+}
+
+button:focus-visible {
+    outline: 3px solid #8da6ef;
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   Divider
+========================= */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 26px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
+
+
+/* =========================
+   Social Login Buttons
+========================= */
+
+.social-buttons {
+    display: flex;
+    gap: 20px;
+}
+
+.social-btn {
+    flex: 1;
+    height: 48px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--primary-color);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.social-btn i {
+    font-size: 20px;
+}
+
+.social-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+
+/* =========================
+   Login Text
+========================= */
+
+.login-text {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 28px;
+}
+
+
+/* =========================
+   Flash Messages
+========================= */
+
+.alert {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   Tablet Responsive
+========================= */
+
+@media (max-width: 1024px) {
+
+    .left-panel {
+        padding: 35px 25px;
+    }
+
+    .right-panel {
+        padding: 25px;
+    }
+
+    .hero-content p {
+        font-size: 16px;
+    }
+
+    .dashboard-preview {
+        margin-top: 40px;
+    }
+
+}
+
+
+/* =========================
+   Mobile Responsive
+========================= */
+
+@media (max-width: 768px) {
+
+    .registration-container {
+        flex-direction: column;
+    }
+
+    .left-panel {
+        display: none;
+    }
+
+    .right-panel {
+        width: 100%;
+        min-height: 100vh;
+        padding: 25px 24px;
+    }
+
+    .form-container {
+        margin: 25px auto;
+    }
+
+    .form-header h2 {
+        font-size: 30px;
+    }
+
+    .brand {
+        justify-content: center;
+    }
+
+    .brand-name {
+        font-size: 22px;
+    }
+
+}
