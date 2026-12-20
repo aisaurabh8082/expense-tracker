@@ -14,15 +14,6 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 from flask import session
 from werkzeug.security import check_password_hash
-from flask import (
-    Flask,
-    flash,
-    redirect,
-    render_template,
-    request,
-    url_for,
-    session
-)
 
 
 # Create the Flask application and tell it where static and template files live.
@@ -66,14 +57,6 @@ def create_table():
     conn.commit()
     conn.close()
 
-@app.route("/", methods=["GET"])
-def home():
-
-    if "user_id" in session:
-        return redirect(url_for("dashboard"))
-
-    return redirect(url_for("login"))
-
 
 @app.route("/login", methods=["GET"])
 def login():
@@ -81,7 +64,6 @@ def login():
 
 @app.route("/login", methods=["POST"])
 def login_user():
-
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
 
@@ -98,7 +80,6 @@ def login_user():
             "SELECT * FROM users WHERE email = ?",
             (email,)
         ).fetchone()
-
     finally:
         conn.close()
 
@@ -109,51 +90,27 @@ def login_user():
         flash("Invalid email or password!")
         return redirect(url_for("login"))
 
-    # Create user session after successful validation
+    # Create user session
     session.clear()
-
     session["user_id"] = user["id"]
     session["full_name"] = user["full_name"]
     session["email"] = user["email"]
 
     # Navigate to dashboard
     return redirect(url_for("dashboard"))
-
     
 @app.route("/register", methods=["GET"])
 def register():
     """Render the registration form for a browser's initial GET request."""
     return render_template("register.html")
 
-# @app.route("/dashboard", methods=["GET"])
-# def dashboard():
-
-#     if "user_id" not in session:
-#         return redirect(url_for("login"))
-
-#     return "Login successful! Welcome to Expense Tracker."
-
 @app.route("/dashboard", methods=["GET"])
 def dashboard():
 
-    # Check whether the user is logged in
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    # Get logged-in user's full name
-    user_name = session.get("full_name", "User")
-
-    # Render dashboard page
-    return render_template(
-        "dashboard.html",
-        user_name=user_name
-    )
-@app.route("/logout", methods=["GET"])
-def logout():
-
-    session.clear()
-
-    return redirect(url_for("login"))
+    return "Login successful! Welcome to Expense Tracker."
 
 
 @app.route("/register", methods=["POST"])
