@@ -128,11 +128,69 @@
 
                 <!-- Current month and year -->
 
-                <div class="month-label">
+                <!-- Month selector -->
+                <div class="month-selector" id="monthSelector">
 
-                    <i data-lucide="calendar"></i>
+                    <button type="button" class="month-selector-btn" id="monthSelectorBtn" aria-expanded="false">
+                        <svg class="calendar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
 
-                    <span id="currentMonthYear"></span>
+                            <rect x="3" y="5" width="18" height="16" rx="2" />
+
+                            <path d="M16 3v4M8 3v4M3 10h18" />
+
+                            <path d="M8 14h2M14 14h2M8 17h2" />
+
+                        </svg>
+
+                        <span id="selectedMonth"></span>
+
+
+                        <svg class="dropdown-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="m6 9 6 6 6-6" />
+
+                        </svg>
+
+                    </button>
+
+                    <!-- Month picker popup -->
+                    <div class="month-picker" id="monthPicker" hidden>
+
+                        <div class="month-picker-header">
+                            <span>Select month</span>
+
+                            <button type="button" id="closeMonthPicker">
+                                &times;
+                            </button>
+                        </div>
+
+                        <!-- Year navigation -->
+                        <div class="year-navigation">
+
+                            <button type="button" id="prevYear">
+                                &#10094;
+                            </button>
+
+                            <span id="displayYear"></span>
+
+                            <button type="button" id="nextYear">
+                                &#10095;
+                            </button>
+
+                        </div>
+
+                        <!-- Months generated using JavaScript -->
+                        <div class="months-grid" id="monthsGrid"></div>
+
+                        <button type="button" class="current-month-btn" id="currentMonthBtn">
+                            Current month
+                        </button>
+
+                    </div>
 
                 </div>
 

@@ -2007,6 +2007,8 @@ async function initializeDashboard() {
             error.message
         );
     }
+
+    initializeMonthSelector();
 }
 
 
@@ -2022,4 +2024,266 @@ if (document.readyState === "loading") {
 } else {
 
     initializeDashboard();
+}
+
+// Initialize dashboard month selector.
+
+function initializeMonthSelector() {
+
+    const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+    ];
+
+    // Get current month and year.
+
+    const today = new Date();
+
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+
+    let selectedMonth = currentMonth;
+    let selectedYear = currentYear;
+    let displayYear = currentYear;
+
+
+    // Get HTML elements.
+
+    const monthSelector =
+        document.getElementById("monthSelector");
+
+    const monthSelectorBtn =
+        document.getElementById("monthSelectorBtn");
+
+    const monthPicker =
+        document.getElementById("monthPicker");
+
+    const selectedMonthLabel =
+        document.getElementById("selectedMonth");
+
+    const displayYearLabel =
+        document.getElementById("displayYear");
+
+    const monthsGrid =
+        document.getElementById("monthsGrid");
+
+    const prevYearBtn =
+        document.getElementById("prevYear");
+
+    const nextYearBtn =
+        document.getElementById("nextYear");
+
+    const currentMonthBtn =
+        document.getElementById("currentMonthBtn");
+
+    const closeMonthPicker =
+        document.getElementById("closeMonthPicker");
+
+
+    // Update selected month on dashboard.
+
+    function updateSelectedMonth() {
+
+        selectedMonthLabel.textContent =
+            `${months[selectedMonth]} ${selectedYear}`;
+
+    }
+
+
+    // Open or close month picker.
+
+    function toggleMonthPicker(isOpen) {
+
+        monthPicker.hidden = !isOpen;
+
+        monthSelectorBtn.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+    }
+
+
+    // Generate month buttons.
+
+    function renderMonths() {
+
+        displayYearLabel.textContent = displayYear;
+
+        monthsGrid.innerHTML = "";
+
+        nextYearBtn.disabled =
+            displayYear >= currentYear;
+
+
+        months.forEach((month, index) => {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "month-option";
+
+            button.textContent = month.substring(0, 3);
+
+
+            // Highlight selected month.
+
+            if (
+                index === selectedMonth &&
+                displayYear === selectedYear
+            ) {
+                button.classList.add("active");
+            }
+
+
+            // Disable future months.
+
+            if (
+                displayYear > currentYear ||
+                (
+                    displayYear === currentYear &&
+                    index > currentMonth
+                )
+            ) {
+                button.disabled = true;
+            }
+
+
+            // Handle month selection.
+
+            button.addEventListener("click", () => {
+
+                selectedMonth = index;
+
+                selectedYear = displayYear;
+
+                updateSelectedMonth();
+
+                toggleMonthPicker(false);
+
+            });
+
+
+            monthsGrid.appendChild(button);
+
+        });
+
+    }
+
+
+    // Open month picker.
+
+    monthSelectorBtn.addEventListener("click", () => {
+
+        const isOpening = monthPicker.hidden;
+
+        if (isOpening) {
+
+            displayYear = selectedYear;
+
+            renderMonths();
+
+        }
+
+        toggleMonthPicker(isOpening);
+
+    });
+
+
+    // Navigate to previous year.
+
+    prevYearBtn.addEventListener("click", () => {
+
+        displayYear--;
+
+        renderMonths();
+
+    });
+
+
+    // Navigate to next year.
+
+    nextYearBtn.addEventListener("click", () => {
+
+        if (displayYear < currentYear) {
+
+            displayYear++;
+
+            renderMonths();
+
+        }
+
+    });
+
+
+    // Reset to current month.
+
+    currentMonthBtn.addEventListener("click", () => {
+
+        selectedMonth = currentMonth;
+
+        selectedYear = currentYear;
+
+        displayYear = currentYear;
+
+        updateSelectedMonth();
+
+        toggleMonthPicker(false);
+
+    });
+
+
+    // Close using close button.
+
+    closeMonthPicker.addEventListener("click", () => {
+
+        toggleMonthPicker(false);
+
+    });
+
+
+    // Close when clicking outside.
+
+    document.addEventListener("click", (event) => {
+
+        if (!monthSelector.contains(event.target)) {
+
+            toggleMonthPicker(false);
+
+        }
+
+    });
+
+
+    // Close using Escape key.
+
+    document.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape") {
+
+            toggleMonthPicker(false);
+
+        }
+
+    });
+
+
+    // Initialize default month.
+
+    updateSelectedMonth();
+
+    renderMonths();
+
 }
