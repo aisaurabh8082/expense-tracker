@@ -11,7 +11,7 @@ let transactions = [];
 let budgetChart;
 let overviewChart;
 let showAllTransactions = false;
-
+let showAllExpenseCategories = false;
 
 // ================= CATEGORY CONFIGURATION =================
 
@@ -230,6 +230,221 @@ function calculateMonthlyCategories() {
 // ================= UPDATE DASHBOARD CARDS =================
 
 
+// ================= DYNAMIC EXPENSE CATEGORIES =================
+
+
+// ================= DYNAMIC EXPENSE CATEGORIES =================
+
+function renderExpenseCategories() {
+
+    const categoryGrid =
+        document.getElementById("expenseCategoryGrid");
+
+    const emptyState =
+        document.getElementById("expenseCategoryEmpty");
+
+    const viewButton =
+        document.getElementById("viewCategoriesButton");
+
+    const viewButtonText =
+        document.getElementById("viewCategoriesText");
+
+    const categoryTitle =
+        document.getElementById("expenseCategoryTitle");
+
+
+    // Default expense categories.
+
+    const defaultCategories = [
+        "Rent",
+        "Transport",
+        "Health",
+        "Groceries"
+    ];
+
+
+    // Get current month's expenses.
+
+    // Get current month's expenses.
+
+    const monthlyCategories = calculateMonthlyCategories();
+
+
+    // Sort actual expenses by highest amount.
+
+    const sortedCategories = Object.entries(
+        monthlyCategories
+    )
+        .filter(([category, amount]) => amount > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+
+    // Fill remaining positions with default categories.
+
+    for (const category of defaultCategories) {
+
+        if (sortedCategories.length >= 4) {
+            break;
+        }
+
+        const exists = sortedCategories.some(
+            ([name]) => name === category
+        );
+
+        if (!exists) {
+
+            sortedCategories.push([category, 0]);
+        }
+    }
+
+
+    // Clear previously rendered cards.
+
+    categoryGrid.replaceChildren();
+
+
+    // Always display category grid.
+
+    categoryGrid.hidden = false;
+
+
+    // Hide the previous empty state.
+
+    if (emptyState) {
+
+        emptyState.hidden = true;
+    }
+
+
+    // Reset expanded state if required.
+
+    if (sortedCategories.length <= 4) {
+
+        showAllExpenseCategories = false;
+    }
+
+
+    // Show View All only when more than four categories exist.
+
+    viewButton.hidden = sortedCategories.length <= 4;
+
+    viewButton.setAttribute(
+        "aria-expanded",
+        String(showAllExpenseCategories)
+    );
+
+
+    // Update section title.
+
+    categoryTitle.textContent = showAllExpenseCategories
+        ? "All Expense Categories"
+        : "Top Expense Categories";
+
+
+    // Update button text.
+
+    viewButtonText.textContent = showAllExpenseCategories
+        ? "Show less"
+        : `View all (${sortedCategories.length})`;
+
+
+    // Select visible categories.
+
+    const visibleCategories = showAllExpenseCategories
+        ? sortedCategories
+        : sortedCategories.slice(0, 4);
+
+
+    // Generate category cards.
+
+    visibleCategories.forEach(([category, amount]) => {
+
+        const config = categoryConfig[category] ||
+            categoryConfig.Other || {
+            icon: "wallet",
+            color: "#b5b5b5"
+        };
+
+
+        // Create card.
+
+        const card = document.createElement("div");
+
+        card.className =
+            "category-card dynamic-category-card";
+
+        card.style.backgroundColor = config.color;
+
+
+        // Create icon container.
+
+        const iconContainer =
+            document.createElement("div");
+
+        iconContainer.className = "category-icon";
+
+
+        // Create icon.
+
+        const icon = document.createElement("i");
+
+        icon.setAttribute("data-lucide", config.icon);
+
+        iconContainer.appendChild(icon);
+
+
+        // Create amount.
+
+        const amountElement =
+            document.createElement("h2");
+
+        amountElement.textContent =
+            formatCurrency(amount);
+
+
+        // Create category name.
+
+        const categoryName =
+            document.createElement("p");
+
+        categoryName.textContent = category;
+
+
+        // Append elements.
+
+        card.append(
+            iconContainer,
+            amountElement,
+            categoryName
+        );
+
+        categoryGrid.appendChild(card);
+
+    });
+
+
+    // Refresh icons.
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+    }
+}
+
+
+// ================= TOGGLE EXPENSE CATEGORIES =================
+
+function toggleExpenseCategories() {
+
+    showAllExpenseCategories =
+        !showAllExpenseCategories;
+
+    renderExpenseCategories();
+
+}
+
+
+
 // ================= UPDATE DASHBOARD =================
 
 function updateDashboard() {
@@ -277,25 +492,7 @@ function updateDashboard() {
 
     // Update category cards.
 
-    setText(
-        "rentAmount",
-        formatCurrency(totals.categories.Rent || 0)
-    );
-
-    setText(
-        "transportAmount",
-        formatCurrency(totals.categories.Transport || 0)
-    );
-
-    setText(
-        "healthAmount",
-        formatCurrency(totals.categories.Health || 0)
-    );
-
-    setText(
-        "groceriesAmount",
-        formatCurrency(totals.categories.Groceries || 0)
-    );
+    renderExpenseCategories();
 
 
     // Update charts.
