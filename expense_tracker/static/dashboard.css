@@ -1766,3 +1766,223 @@ a:focus-visible {
         transform: none;
     }
 }
+
+/* ==============================
+   Month Selector
+================================= */
+
+.month-selector {
+    position: relative;
+    display: inline-block;
+}
+
+/* Dashboard month selector button */
+
+.month-selector-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-width: 185px;
+    height: 42px;
+    padding: 0 14px;
+
+    background: #202020;
+    border: 1px solid #353535;
+    border-radius: 10px;
+
+    color: #f5f5f5;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.calendar-icon {
+    flex-shrink: 0;
+    color: #dfa0ed;
+}
+
+/* Selected month text */
+
+#selectedMonth {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* Dropdown arrow */
+
+.dropdown-arrow {
+    flex-shrink: 0;
+    color: #a3a3a3;
+    transition: transform 0.2s ease,
+                color 0.2s ease;
+}
+
+/* Hover effect */
+
+.month-selector-btn:hover {
+    background: #29232c;
+    border-color: #dfa0ed;
+}
+
+/* Active state when popup is open */
+
+.month-selector-btn[aria-expanded="true"] {
+    background: #29232c;
+    border-color: #dfa0ed;
+}
+
+/* Rotate arrow when popup is open */
+
+.month-selector-btn[aria-expanded="true"]
+.dropdown-arrow {
+    transform: rotate(180deg);
+    color: #dfa0ed;
+}
+
+/* Keyboard accessibility */
+
+.month-selector-btn:focus-visible {
+    outline: 2px solid #dfa0ed;
+    outline-offset: 3px;
+}
+
+.month-selector-btn:hover {
+    background: #303030;
+}
+
+
+/* Month picker popup */
+
+.month-picker {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 290px;
+    padding: 18px;
+    box-sizing: border-box;
+    background: #1c1c1c;
+    border: 1px solid #363636;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    color: #ffffff;
+}
+
+.month-picker[hidden] {
+    display: none;
+}
+
+/* Popup header */
+
+.month-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.month-picker-header button {
+    background: transparent;
+    border: none;
+    color: #aaaaaa;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* Year navigation */
+
+.year-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.year-navigation span {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.year-navigation button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: #292929;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.year-navigation button:hover:not(:disabled) {
+    background: #3a3a3a;
+}
+
+/* Month grid */
+
+.months-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.month-option {
+    background: #292929;
+    color: #dddddd;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 12px 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.month-option:hover:not(:disabled) {
+    background: #393939;
+    border-color: #dfa0ed;
+}
+
+/* Selected month */
+
+.month-option.active {
+    background: #dfa0ed;
+    color: #171717;
+    font-weight: 600;
+}
+
+.month-option.active:hover {
+    background: #dfa0ed;
+}
+
+/* Disabled future months */
+
+.month-option:disabled,
+.year-navigation button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Current month button */
+
+.current-month-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 10px;
+    background: transparent;
+    color: #dfa0ed;
+    border: 1px solid #dfa0ed;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.current-month-btn:hover {
+    background: rgba(223, 160, 237, 0.1);
+}
