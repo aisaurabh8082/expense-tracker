@@ -1471,3 +1471,298 @@ a:focus-visible {
     width: 20px;
     height: 20px;
 }
+
+
+/* =========================================
+   DYNAMIC EXPENSE CATEGORIES
+========================================= */
+
+.expense-categories-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+
+/* ================= SECTION HEADER ================= */
+
+.expense-category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.expense-category-header h3 {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.expense-category-header p {
+    color: #a5a5a5;
+    font-size: 12px;
+    margin: 0;
+}
+
+
+/* ================= VIEW ALL BUTTON ================= */
+
+.view-categories-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 9px 14px;
+
+    background: #252525;
+    color: #d5fca3;
+
+    border: 1px solid #414141;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.view-categories-button:hover {
+    background: #d5fca3;
+    color: #182313;
+    border-color: #d5fca3;
+}
+
+.view-categories-button svg {
+    width: 15px;
+    height: 15px;
+}
+
+.view-categories-button[aria-expanded="true"] svg {
+    transform: rotate(-90deg);
+}
+
+
+/* ================= DYNAMIC CATEGORY GRID ================= */
+
+.expense-categories-section .category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+
+/* ================= CATEGORY CARD ================= */
+
+.dynamic-category-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    min-width: 0;
+    min-height: 135px;
+
+    padding: 18px;
+
+    color: #111111;
+
+    border-radius: 22px;
+
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.dynamic-category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.dynamic-category-card .category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    margin-bottom: 12px;
+
+    background: rgba(0, 0, 0, 0.08);
+
+    border-radius: 50%;
+}
+
+.dynamic-category-card .category-icon svg {
+    width: 20px;
+    height: 20px;
+    color: #111111;
+}
+
+.dynamic-category-card h2 {
+    font-size: clamp(17px, 1.5vw, 24px);
+    font-weight: 700;
+    color: #111111;
+
+    overflow-wrap: anywhere;
+
+    margin: 0 0 5px;
+}
+
+.dynamic-category-card p {
+    font-size: 13px;
+    font-weight: 500;
+    color: #111111;
+
+    overflow-wrap: anywhere;
+
+    margin: 0;
+}
+
+
+/* ================= EMPTY STATE ================= */
+
+.expense-category-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 32px 20px;
+
+    background: #202020;
+    border: 1px dashed #414141;
+    border-radius: 20px;
+
+    text-align: center;
+}
+
+.expense-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    background: #30382b;
+    color: #d5fca3;
+
+    border-radius: 15px;
+}
+
+.expense-empty-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.expense-category-empty h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.expense-category-empty p {
+    font-size: 13px;
+    color: #a5a5a5;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.empty-add-expense-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+    margin-top: 5px;
+
+    background: #d5fca3;
+    color: #182313;
+
+    border: none;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.empty-add-expense-button:hover {
+    background: #bde98a;
+}
+
+.empty-add-expense-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+/* ================= HIDDEN ELEMENTS ================= */
+
+.expense-categories-section [hidden] {
+    display: none !important;
+}
+
+
+/* ================= TABLET RESPONSIVE ================= */
+
+@media (max-width: 1100px) {
+
+    .expense-categories-section .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* ================= MOBILE RESPONSIVE ================= */
+
+@media (max-width: 650px) {
+
+    .expense-categories-section .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .dynamic-category-card {
+        padding: 14px;
+        min-height: 120px;
+        border-radius: 16px;
+    }
+
+    .expense-category-header h3 {
+        font-size: 14px;
+    }
+
+    .view-categories-button {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+
+    .dynamic-category-card h2 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dynamic-category-card,
+    .view-categories-button {
+        transition: none;
+    }
+
+    .dynamic-category-card:hover {
+        transform: none;
+    }
+}

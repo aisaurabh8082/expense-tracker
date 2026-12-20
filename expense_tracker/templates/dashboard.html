@@ -307,88 +307,76 @@
 
             <!-- ================= CATEGORY CARDS ================= -->
 
-            <section class="category-grid">
 
+            <!-- ================= DYNAMIC EXPENSE CATEGORIES ================= -->
 
-                <!-- Rent -->
+            <section class="expense-categories-section">
 
-                <div class="category-card rent-card">
+                <!-- Section Header -->
 
-                    <div class="category-icon">
+                <div class="expense-category-header">
 
-                        <i data-lucide="house"></i>
+                    <div>
+
+                        <h3 id="expenseCategoryTitle">
+                            Top Expense Categories
+                        </h3>
+
+                        <p>This month</p>
 
                     </div>
 
-                    <h2 id="rentAmount">
-                        ₹0
-                    </h2>
+                    <button type="button" class="view-categories-button" id="viewCategoriesButton"
+                        onclick="toggleExpenseCategories()" aria-controls="expenseCategoryGrid" aria-expanded="false"
+                        hidden>
 
-                    <p>Rent</p>
+                        <span id="viewCategoriesText">
+                            View all
+                        </span>
+
+                        <i data-lucide="arrow-right"></i>
+
+                    </button>
 
                 </div>
 
 
+                <!-- Dynamic Category Cards -->
 
-                <!-- Transport -->
-
-                <div class="category-card transport-card">
-
-                    <div class="category-icon">
-
-                        <i data-lucide="car"></i>
-
-                    </div>
-
-                    <h2 id="transportAmount">
-                        ₹0
-                    </h2>
-
-                    <p>Transport</p>
+                <div class="category-grid" id="expenseCategoryGrid">
 
                 </div>
 
 
+                <!-- Empty State -->
 
-                <!-- Health -->
+                <div class="expense-category-empty" id="expenseCategoryEmpty">
 
-                <div class="category-card health-card">
+                    <div class="expense-empty-icon">
 
-                    <div class="category-icon">
-
-                        <i data-lucide="heart-pulse"></i>
-
-                    </div>
-
-                    <h2 id="healthAmount">
-                        ₹0
-                    </h2>
-
-                    <p>Health</p>
-
-                </div>
-
-
-
-                <!-- Groceries -->
-
-                <div class="category-card grocery-card">
-
-                    <div class="category-icon">
-
-                        <i data-lucide="shopping-basket"></i>
+                        <i data-lucide="chart-pie"></i>
 
                     </div>
 
-                    <h2 id="groceriesAmount">
-                        ₹0
-                    </h2>
+                    <h3>No expenses yet</h3>
 
-                    <p>Groceries</p>
+                    <p>
+                        Add your first expense to see your
+                        category-wise spending.
+                    </p>
+
+                    <button type="button" class="empty-add-expense-button" onclick="openTransactionModal()">
+
+                        <i data-lucide="plus"></i>
+
+                        Add Transaction
+
+                    </button>
 
                 </div>
 
             </section>
+
 
 
 
