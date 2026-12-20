@@ -1,4 +1,3 @@
-
 /* ================= GLOBAL STYLES ================= */
 
 :root {
@@ -438,7 +437,7 @@ a {
     min-width: 0;
 }
 
-.right-panel > h2 {
+.right-panel>h2 {
     font-size: 25px;
     margin-bottom: 35px;
 }
@@ -461,12 +460,10 @@ a {
     flex-direction: column;
     justify-content: space-between;
 
-    background: linear-gradient(
-        135deg,
-        #d89bbd 0%,
-        #9552c7 45%,
-        #2811b5 100%
-    );
+    background: linear-gradient(135deg,
+            #d89bbd 0%,
+            #9552c7 45%,
+            #2811b5 100%);
 
     border-radius: 18px;
     padding: 20px;
@@ -818,4 +815,659 @@ a:focus-visible {
     .overview-chart {
         height: 240px;
     }
+
+
+    /* ================= EDIT BUDGET BUTTON ================= */
+
+
+    /* =========================================
+   PROFESSIONAL MONTHLY BUDGET CARD
+========================================= */
+
+
+
+    /* ================= RESPONSIVE DESIGN ================= */
+
+    @media (max-width: 600px) {
+
+        .budget-card .budget-content {
+            gap: 16px;
+        }
+
+        .budget-card .doughnut-container {
+            width: 110px;
+            height: 110px;
+        }
+
+        .budget-header-actions {
+            gap: 8px;
+        }
+
+        .budget-header-actions .muted {
+            display: none;
+        }
+
+        .budget-total h2 {
+            font-size: 24px;
+        }
+
+        .budget-modal-content {
+            padding: 22px;
+        }
+
+        .budget-modal-header h2 {
+            font-size: 20px;
+        }
+
+        .budget-toast {
+            right: 16px;
+            left: 16px;
+            bottom: 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .budget-modal[open] {
+            animation: none;
+        }
+
+        .budget-progress-fill,
+        .budget-toast {
+            transition: none;
+        }
+    }
+
+
+    .edit-budget-btn:hover {
+
+        background-color: #bde98a;
+
+        transform: translateY(-1px);
+    }
+
+
+    .edit-budget-btn:active {
+
+        transform: translateY(0);
+    }
+
+
+    .edit-budget-btn svg {
+
+        width: 14px;
+
+        height: 14px;
+    }
+
+
+    /* ================= EMPTY TRANSACTIONS ================= */
+
+    .empty-state {
+
+        color: #a5a5a5;
+
+        font-size: 13px;
+
+        text-align: center;
+
+        padding: 24px 0;
+    }
+
+}
+
+.budget-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.budget-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.budget-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ================= EDIT BUDGET BUTTON ================= */
+
+.budget-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+
+    background: #303030;
+    color: #e5e5e5;
+
+    border: 1px solid #414141;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.budget-edit-button:hover {
+    background: #d5fca3;
+    border-color: #d5fca3;
+    color: #182313;
+}
+
+.budget-edit-button svg {
+    width: 13px;
+    height: 13px;
+}
+
+
+/* ================= BUDGET CONTENT ================= */
+
+.budget-card .budget-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.budget-card .doughnut-container {
+    width: 135px;
+    height: 135px;
+    flex-shrink: 0;
+}
+
+.budget-card .budget-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 13px;
+    min-width: 0;
+}
+
+.budget-total {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.budget-label {
+    color: #a5a5a5;
+    font-size: 12px;
+}
+
+.budget-total h2 {
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.budget-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    font-size: 13px;
+}
+
+.budget-detail-row>span {
+    color: #a5a5a5;
+}
+
+.budget-detail-row strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.budget-detail-row .positive {
+    color: #d5fca3;
+}
+
+.budget-detail-row .negative {
+    color: #ff7777;
+}
+
+
+/* ================= BUDGET STATUS BANNER ================= */
+
+.budget-status-banner {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.budget-status-banner svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.budget-status-banner.neutral {
+    background: #303030;
+    color: #b5b5b5;
+}
+
+.budget-status-banner.success {
+    background: #293528;
+    color: #d5fca3;
+}
+
+.budget-status-banner.warning {
+    background: #3c3423;
+    color: #f2c078;
+}
+
+.budget-status-banner.danger {
+    background: #402626;
+    color: #ff9292;
+}
+
+
+/* =========================================
+   CENTERED BUDGET MODAL
+========================================= */
+
+.budget-modal {
+    position: fixed;
+    inset: 0;
+
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    background: #242424;
+    color: #ffffff;
+
+    border: 1px solid #3d3d3d;
+    border-radius: 22px;
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+
+    overflow-y: auto;
+}
+
+.budget-modal[open] {
+    animation: budgetModalOpen 0.22s ease-out;
+}
+
+.budget-modal::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(5px);
+}
+
+@keyframes budgetModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.budget-modal-content {
+    padding: 28px;
+}
+
+
+/* ================= MODAL HEADER ================= */
+
+.budget-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+
+    margin-bottom: 24px;
+}
+
+.budget-modal-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 7px;
+}
+
+.budget-modal-header p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #a5a5a5;
+    margin: 0;
+}
+
+.budget-close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    background: #343434;
+    color: #aaaaaa;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+.budget-close-button:hover {
+    background: #454545;
+    color: #ffffff;
+}
+
+.budget-close-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ================= CURRENT BUDGET SUMMARY ================= */
+
+.budget-modal-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 17px;
+
+    background: #303030;
+    border-radius: 12px;
+
+    margin-bottom: 24px;
+}
+
+.budget-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    font-size: 13px;
+}
+
+.budget-summary-row span {
+    color: #b5b5b5;
+}
+
+.budget-summary-row strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.budget-summary-divider {
+    height: 1px;
+    background: #454545;
+}
+
+
+/* ================= BUDGET INPUT ================= */
+
+#budgetForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#budgetForm label {
+    color: #e5e5e5;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.budget-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 14px 16px;
+
+    background: #181818;
+    border: 1px solid #505050;
+    border-radius: 11px;
+
+    transition: border-color 0.2s ease;
+}
+
+.budget-input-wrapper:focus-within {
+    border-color: #d5fca3;
+    box-shadow: 0 0 0 3px rgba(213, 252, 163, 0.08);
+}
+
+.currency-symbol {
+    color: #a5a5a5;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+#budgetInput {
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
+    background: transparent;
+    color: #ffffff;
+
+    border: none;
+    outline: none;
+
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 600;
+
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+#budgetInput::placeholder {
+    color: #666666;
+}
+
+#budgetInput::-webkit-inner-spin-button,
+#budgetInput::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.budget-error {
+    color: #ff9292;
+    font-size: 12px;
+    margin: 0;
+}
+
+
+/* ================= LIVE BUDGET PREVIEW ================= */
+
+.budget-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    background: #293528;
+    border: 1px solid #394b32;
+    border-radius: 12px;
+
+    padding: 16px;
+    margin-top: 5px;
+}
+
+.budget-preview-title {
+    color: #b5c8a9;
+    font-size: 12px;
+    margin: 0;
+}
+
+#previewRemaining {
+    color: #d5fca3;
+}
+
+.budget-progress-track {
+    height: 7px;
+
+    background: #414b3e;
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.budget-progress-fill {
+    width: 0%;
+    height: 100%;
+
+    background: #d5fca3;
+    border-radius: 20px;
+
+    transition: width 0.25s ease;
+}
+
+.budget-utilization {
+    color: #b5c8a9;
+    font-size: 12px;
+    margin: 0;
+}
+
+
+/* Over Budget Preview */
+
+.budget-preview.over-budget {
+    background: #402626;
+    border-color: #633838;
+}
+
+.budget-preview.over-budget #previewRemaining {
+    color: #ff9292;
+}
+
+.budget-preview.over-budget .budget-progress-fill {
+    background: #ff7777;
+}
+
+.budget-preview.over-budget .budget-preview-title,
+.budget-preview.over-budget .budget-utilization {
+    color: #e1b3b3;
+}
+
+
+/* ================= MODAL ACTIONS ================= */
+
+.budget-modal-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 12px;
+}
+
+.budget-cancel-button,
+.budget-save-button {
+    flex: 1;
+
+    padding: 13px 16px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.budget-cancel-button {
+    background: transparent;
+    color: #e5e5e5;
+
+    border: 1px solid #505050;
+}
+
+.budget-cancel-button:hover {
+    background: #353535;
+}
+
+.budget-save-button {
+    background: #d5fca3;
+    color: #182313;
+
+    border: 1px solid #d5fca3;
+}
+
+.budget-save-button:hover {
+    background: #bde98a;
+}
+
+.budget-save-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ================= SUCCESS TOAST ================= */
+
+.budget-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 16px 20px;
+
+    background: #293528;
+    color: #d5fca3;
+
+    border: 1px solid #43583b;
+    border-radius: 12px;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+
+    transition: all 0.25s ease;
+
+    z-index: 9999;
+}
+
+.budget-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.budget-toast svg {
+    width: 20px;
+    height: 20px;
 }

@@ -1,45 +1,19 @@
 
-// ================= SAMPLE DATA =================
+// ================= INITIAL DATA =================
 
-const monthlyBudget = 2500000; // Amount in paise
+// All financial values are initially zero.
+// Financial amounts are stored in paise in JavaScript.
 
-const transactions = [
-    {
-        type: "income",
-        amount: 5000000,
-        category: "Salary",
-        date: "2026-12-01",
-        description: "Monthly Salary"
-    },
-    {
-        type: "expense",
-        amount: 1000000,
-        category: "Rent",
-        date: "2026-12-02",
-        description: "House Rent"
-    },
-    {
-        type: "expense",
-        amount: 400000,
-        category: "Groceries",
-        date: "2026-12-05",
-        description: "Monthly Groceries"
-    },
-    {
-        type: "expense",
-        amount: 250000,
-        category: "Transport",
-        date: "2026-12-08",
-        description: "Fuel"
-    },
-    {
-        type: "expense",
-        amount: 150000,
-        category: "Health",
-        date: "2026-12-10",
-        description: "Medical Expenses"
-    }
-];
+let monthlyBudget = 0;
+let monthlyExpenses = 0;
+let transactions = [];
+
+let budgetChart;
+let overviewChart;
+let showAllTransactions = false;
+
+
+// ================= CATEGORY CONFIGURATION =================
 
 const categoryConfig = {
     Rent: {
@@ -80,9 +54,76 @@ const categoryConfig = {
     }
 };
 
-let budgetChart;
-let overviewChart;
-let showAllTransactions = false;
+
+// ================= COMMON API REQUEST =================
+
+async function apiRequest(url, method = "GET", body = null) {
+
+    const options = {
+        method: method,
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+            "Accept": "application/json"
+        }
+    };
+
+    if (body !== null) {
+
+        options.headers["Content-Type"] = "application/json";
+
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+
+        window.location.href = "/login";
+
+        throw new Error("Session expired. Please login again.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.error || "Something went wrong."
+        );
+    }
+
+    return data;
+}
+
+
+// ================= LOAD DASHBOARD DATA =================
+
+async function loadDashboardData() {
+
+    const data = await apiRequest("/api/dashboard");
+
+    // Convert API rupees into paise.
+
+    monthlyBudget = Math.round(
+        Number(data.monthly_budget || 0) * 100
+    );
+
+    monthlyExpenses = Math.round(
+        Number(data.monthly_expenses || 0) * 100
+    );
+
+    transactions = (data.transactions || []).map(transaction => ({
+
+        ...transaction,
+
+        amount: Math.round(
+            Number(transaction.amount) * 100
+        )
+    }));
+
+    updateDashboard();
+}
 
 
 // ================= FORMAT INDIAN CURRENCY =================
@@ -95,18 +136,46 @@ function formatCurrency(amountInPaise) {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
     }).format(amountInPaise / 100);
-
 }
 
 
-// ================= CALCULATE DASHBOARD DATA =================
+// ================= UPDATE HTML TEXT =================
+
+function setText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+
+        element.textContent = value;
+    }
+}
+
+
+// ================= GET CURRENT MONTH =================
+
+function getCurrentMonth() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(
+        today.getMonth() + 1
+    ).padStart(2, "0");
+
+    return `${year}-${month}`;
+}
+
+
+// ================= CALCULATE DASHBOARD TOTALS =================
 
 function calculateTotals() {
 
     let income = 0;
     let expenses = 0;
 
-    const categories = {};
+    const categories = Object.create(null);
 
     transactions.forEach(transaction => {
 
@@ -114,16 +183,14 @@ function calculateTotals() {
 
             income += transaction.amount;
 
-        } else {
+        } else if (transaction.type === "expense") {
 
             expenses += transaction.amount;
 
             categories[transaction.category] =
                 (categories[transaction.category] || 0)
                 + transaction.amount;
-
         }
-
     });
 
     return {
@@ -132,82 +199,134 @@ function calculateTotals() {
         balance: income - expenses,
         categories: categories
     };
+}
 
+
+// ================= CALCULATE MONTHLY CATEGORIES =================
+
+function calculateMonthlyCategories() {
+
+    const currentMonth = getCurrentMonth();
+
+    const categories = Object.create(null);
+
+    transactions.forEach(transaction => {
+
+        if (
+            transaction.type === "expense" &&
+            transaction.date.startsWith(currentMonth)
+        ) {
+
+            categories[transaction.category] =
+                (categories[transaction.category] || 0)
+                + transaction.amount;
+        }
+    });
+
+    return categories;
 }
 
 
 // ================= UPDATE DASHBOARD CARDS =================
 
+
+// ================= UPDATE DASHBOARD =================
+
 function updateDashboard() {
 
     const totals = calculateTotals();
 
-    const budgetPercentage = Math.round(
-        (totals.expenses / monthlyBudget) * 100
+
+    // Update total balance.
+
+    setText(
+        "totalBalance",
+        formatCurrency(totals.balance)
     );
 
-    const remaining = monthlyBudget - totals.expenses;
-
-    document.getElementById("totalBalance").textContent =
-        formatCurrency(totals.balance);
-
-    document.getElementById("walletBalance").textContent =
-        formatCurrency(totals.balance);
-
-    document.getElementById("totalIncome").textContent =
-        "+" + formatCurrency(totals.income);
-
-    document.getElementById("totalExpenses").textContent =
-        "-" + formatCurrency(totals.expenses);
-
-    document.getElementById("budgetPercentage").textContent =
-        budgetPercentage + "%";
-
-    document.getElementById("budgetSpent").textContent =
-        formatCurrency(totals.expenses);
-
-    const remainingElement =
-        document.getElementById("remainingBudget");
-
-    remainingElement.textContent = remaining >= 0
-        ? formatCurrency(remaining) + " remaining"
-        : formatCurrency(Math.abs(remaining)) + " over budget";
-
-    remainingElement.className =
-        remaining >= 0 ? "positive" : "negative";
+    setText(
+        "walletBalance",
+        formatCurrency(totals.balance)
+    );
 
 
-    // Update category cards
+    // Update total income.
 
-    document.getElementById("rentAmount").textContent =
-        formatCurrency(totals.categories.Rent || 0);
-
-    document.getElementById("transportAmount").textContent =
-        formatCurrency(totals.categories.Transport || 0);
-
-    document.getElementById("healthAmount").textContent =
-        formatCurrency(totals.categories.Health || 0);
-
-    document.getElementById("groceriesAmount").textContent =
-        formatCurrency(totals.categories.Groceries || 0);
+    setText(
+        "totalIncome",
+        totals.income > 0
+            ? "+" + formatCurrency(totals.income)
+            : formatCurrency(0)
+    );
 
 
-    // Update charts and transactions
+    // Update total expenses.
 
-    updateBudgetChart(totals);
-    updateOverviewChart(totals);
+    setText(
+        "totalExpenses",
+        totals.expenses > 0
+            ? "-" + formatCurrency(totals.expenses)
+            : formatCurrency(0)
+    );
+
+
+    // Update professional budget card.
+
+    updateBudgetCard();
+
+
+    // Update category cards.
+
+    setText(
+        "rentAmount",
+        formatCurrency(totals.categories.Rent || 0)
+    );
+
+    setText(
+        "transportAmount",
+        formatCurrency(totals.categories.Transport || 0)
+    );
+
+    setText(
+        "healthAmount",
+        formatCurrency(totals.categories.Health || 0)
+    );
+
+    setText(
+        "groceriesAmount",
+        formatCurrency(totals.categories.Groceries || 0)
+    );
+
+
+    // Update charts.
+
+    updateBudgetChart();
+
+    updateOverviewChart();
+
+
+    // Update recent transactions.
+
     renderTransactions();
-
 }
+
 
 
 // ================= BUDGET DOUGHNUT CHART =================
 
-function updateBudgetChart(totals) {
+function updateBudgetChart() {
 
-    const labels = Object.keys(totals.categories);
+    const ctx = document.getElementById("budgetChart");
 
-    const values = Object.values(totals.categories)
+    if (!ctx || typeof Chart === "undefined") {
+        return;
+    }
+
+    const categories = calculateMonthlyCategories();
+
+    const labels = Object.keys(categories);
+
+    const values = Object.values(categories)
         .map(amount => amount / 100);
 
     const colors = labels.map(category =>
@@ -215,32 +334,60 @@ function updateBudgetChart(totals) {
     );
 
     const remaining = Math.max(
-        monthlyBudget - totals.expenses,
+        monthlyBudget - monthlyExpenses,
         0
     );
 
-    labels.push("Remaining Budget");
-    values.push(remaining / 100);
-    colors.push("#414141");
+
+    // Show an empty grey ring when no data is available.
+
+    const isEmpty =
+        monthlyBudget === 0 && monthlyExpenses === 0;
+
+    if (isEmpty) {
+
+        labels.push("No data");
+
+        // Visual placeholder only, not a financial value.
+        values.push(1);
+
+        colors.push("#414141");
+
+    } else if (remaining > 0) {
+
+        labels.push("Remaining Budget");
+
+        values.push(remaining / 100);
+
+        colors.push("#414141");
+    }
+
+
+    // Update existing chart.
 
     if (budgetChart) {
 
         budgetChart.data.labels = labels;
+
         budgetChart.data.datasets[0].data = values;
-        budgetChart.data.datasets[0].backgroundColor = colors;
+
+        budgetChart.data.datasets[0].backgroundColor =
+            colors;
 
         budgetChart.update();
 
         return;
     }
 
-    const ctx = document.getElementById("budgetChart");
+
+    // Create budget chart.
 
     budgetChart = new Chart(ctx, {
 
         type: "doughnut",
 
         data: {
+
             labels: labels,
 
             datasets: [{
@@ -254,8 +401,11 @@ function updateBudgetChart(totals) {
         },
 
         options: {
+
             responsive: true,
+
             maintainAspectRatio: false,
+
             cutout: "73%",
 
             plugins: {
@@ -265,53 +415,157 @@ function updateBudgetChart(totals) {
                 },
 
                 tooltip: {
+
                     callbacks: {
-                        label: context =>
-                            context.label + ": " +
-                            formatCurrency(context.raw * 100)
+
+                        label: context => {
+
+                            if (context.label === "No data") {
+                                return "No budget or expenses";
+                            }
+
+                            return context.label + ": " +
+                                formatCurrency(
+                                    context.raw * 100
+                                );
+                        }
                     }
                 }
             }
         }
     });
+}
 
+
+// ================= GET LAST SIX MONTHS =================
+
+function getLastSixMonths() {
+
+    const months = [];
+
+    const today = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+
+        const monthDate = new Date(
+            today.getFullYear(),
+            today.getMonth() - i,
+            1
+        );
+
+        const year = monthDate.getFullYear();
+
+        const month = String(
+            monthDate.getMonth() + 1
+        ).padStart(2, "0");
+
+        months.push({
+
+            key: `${year}-${month}`,
+
+            label: monthDate.toLocaleDateString(
+                "en-IN",
+                {
+                    month: "short"
+                }
+            )
+        });
+    }
+
+    return months;
+}
+
+
+// ================= CALCULATE MONTHLY FINANCIAL DATA =================
+
+function calculateMonthlyFinancialData() {
+
+    const months = getLastSixMonths();
+
+    const incomeData = new Array(6).fill(0);
+
+    const expenseData = new Array(6).fill(0);
+
+    transactions.forEach(transaction => {
+
+        const transactionMonth =
+            transaction.date.substring(0, 7);
+
+        const index = months.findIndex(
+            month => month.key === transactionMonth
+        );
+
+        if (index === -1) {
+            return;
+        }
+
+        // Chart values are displayed in rupees.
+
+        const amount = transaction.amount / 100;
+
+        if (transaction.type === "income") {
+
+            incomeData[index] += amount;
+
+        } else if (transaction.type === "expense") {
+
+            expenseData[index] += amount;
+        }
+    });
+
+    return {
+
+        labels: months.map(month => month.label),
+
+        incomeData: incomeData,
+
+        expenseData: expenseData
+    };
 }
 
 
 // ================= FINANCIAL OVERVIEW CHART =================
 
-function updateOverviewChart(totals) {
+function updateOverviewChart() {
 
-    const incomeData = [
-        40000,
-        45000,
-        38000,
-        48000,
-        42000,
-        totals.income / 100
-    ];
+    const ctx = document.getElementById("overviewChart");
 
-    const expenseData = [
-        24000,
-        28000,
-        30000,
-        20000,
-        26000,
-        totals.expenses / 100
-    ];
+    if (!ctx || typeof Chart === "undefined") {
+        return;
+    }
+
+    const financialData =
+        calculateMonthlyFinancialData();
+
+    const labels = financialData.labels;
+
+    const incomeData = financialData.incomeData;
+
+    const expenseData = financialData.expenseData;
+
+
+    // Update existing chart.
 
     if (overviewChart) {
 
-        overviewChart.data.datasets[0].data = incomeData;
-        overviewChart.data.datasets[1].data = expenseData;
-        overviewChart.data.datasets[2].data = incomeData;
+        overviewChart.data.labels = labels;
+
+        overviewChart.data.datasets[0].data =
+            incomeData;
+
+        overviewChart.data.datasets[1].data =
+            expenseData;
+
+        overviewChart.data.datasets[2].data =
+            incomeData;
 
         overviewChart.update();
 
         return;
     }
 
-    const ctx = document.getElementById("overviewChart");
+
+    // Create financial overview chart.
 
     overviewChart = new Chart(ctx, {
 
@@ -319,57 +573,71 @@ function updateOverviewChart(totals) {
 
         data: {
 
-            labels: [
-                "Jul", "Aug", "Sep",
-                "Oct", "Nov", "Dec"
-            ],
+            labels: labels,
 
             datasets: [
 
                 {
                     label: "Income",
+
                     data: incomeData,
 
-                    backgroundColor: "rgba(69, 223, 160, 0.55)",
+                    backgroundColor:
+                        "rgba(69, 223, 160, 0.55)",
+
                     borderRadius: 10,
+
                     maxBarThickness: 25,
+
                     order: 2
                 },
 
                 {
                     label: "Expenses",
+
                     data: expenseData,
 
-                    backgroundColor: "rgba(223, 154, 245, 0.55)",
+                    backgroundColor:
+                        "rgba(223, 154, 245, 0.55)",
+
                     borderRadius: 10,
+
                     maxBarThickness: 25,
+
                     order: 2
                 },
 
                 {
                     type: "line",
+
                     label: "Income Trend",
+
                     data: incomeData,
 
                     borderColor: "#45dfa0",
-                    backgroundColor: "rgba(69, 223, 160, 0.07)",
+
+                    backgroundColor:
+                        "rgba(69, 223, 160, 0.07)",
 
                     tension: 0.4,
+
                     borderWidth: 2,
 
                     pointRadius: 4,
+
                     pointBackgroundColor: "#45dfa0",
 
                     fill: true,
+
                     order: 1
                 }
-
             ]
         },
 
         options: {
 
             responsive: true,
+
             maintainAspectRatio: false,
 
             interaction: {
@@ -382,11 +650,15 @@ function updateOverviewChart(totals) {
                 legend: {
 
                     position: "top",
+
                     align: "end",
 
                     labels: {
+
                         color: "#cccccc",
+
                         usePointStyle: true,
+
                         pointStyle: "circle",
 
                         filter: item =>
@@ -395,10 +667,14 @@ function updateOverviewChart(totals) {
                 },
 
                 tooltip: {
+
                     callbacks: {
+
                         label: context =>
                             context.dataset.label + ": " +
-                            formatCurrency(context.raw * 100)
+                            formatCurrency(
+                                context.raw * 100
+                            )
                     }
                 }
             },
@@ -406,32 +682,45 @@ function updateOverviewChart(totals) {
             scales: {
 
                 x: {
+
                     grid: {
                         display: false
                     },
+
                     ticks: {
                         color: "#a5a5a5"
                     }
                 },
 
                 y: {
+
                     beginAtZero: true,
+
+                    suggestedMax: 1000,
 
                     grid: {
                         color: "#343434"
                     },
 
                     ticks: {
+
                         color: "#a5a5a5",
 
-                        callback: value =>
-                            "₹" + (value / 1000) + "k"
+                        callback: value => {
+
+                            if (value >= 1000) {
+
+                                return "₹" +
+                                    (value / 1000) + "k";
+                            }
+
+                            return "₹" + value;
+                        }
                     }
                 }
             }
         }
     });
-
 }
 
 
@@ -442,69 +731,130 @@ function renderTransactions() {
     const transactionList =
         document.getElementById("transactionList");
 
+    const showMoreButton =
+        document.getElementById("showMoreButton");
+
+    if (!transactionList) {
+        return;
+    }
+
     transactionList.replaceChildren();
 
+
+    // Display empty state.
+
+    if (transactions.length === 0) {
+
+        const emptyMessage =
+            document.createElement("p");
+
+        emptyMessage.textContent =
+            "No transactions yet";
+
+        emptyMessage.className = "empty-state";
+
+        emptyMessage.style.textAlign = "center";
+
+        emptyMessage.style.color = "#a5a5a5";
+
+        emptyMessage.style.padding = "24px 0";
+
+        transactionList.appendChild(emptyMessage);
+
+        if (showMoreButton) {
+
+            showMoreButton.style.display = "none";
+        }
+
+        return;
+    }
+
+
+    // Sort transactions by latest date.
+
     const sortedTransactions = [...transactions].sort(
-        (a, b) => b.date.localeCompare(a.date)
+        (a, b) =>
+            b.date.localeCompare(a.date) ||
+            Number(b.id || 0) - Number(a.id || 0)
     );
 
     const visibleTransactions = showAllTransactions
         ? sortedTransactions
         : sortedTransactions.slice(0, 5);
 
+
+    // Create transaction items.
+
     visibleTransactions.forEach(transaction => {
 
-        const config = categoryConfig[transaction.category]
+        const config =
+            categoryConfig[transaction.category]
             || categoryConfig.Other;
 
-        const isIncome = transaction.type === "income";
+        const isIncome =
+            transaction.type === "income";
 
         const item = document.createElement("div");
+
         item.className = "transaction-item";
 
 
-        // Transaction icon
+        // Transaction icon.
 
-        const iconContainer = document.createElement("div");
+        const iconContainer =
+            document.createElement("div");
 
         iconContainer.className = "transaction-icon";
-        iconContainer.style.backgroundColor = config.color;
+
+        iconContainer.style.backgroundColor =
+            config.color;
 
         const icon = document.createElement("i");
 
-        icon.setAttribute("data-lucide", config.icon);
+        icon.setAttribute(
+            "data-lucide",
+            config.icon
+        );
 
         iconContainer.appendChild(icon);
 
 
-        // Transaction details
+        // Transaction details.
 
-        const details = document.createElement("div");
+        const details =
+            document.createElement("div");
+
         details.className = "transaction-details";
 
         const title = document.createElement("h4");
 
         title.textContent =
-            transaction.description || transaction.category;
+            transaction.description ||
+            transaction.category;
 
         const date = document.createElement("p");
 
         date.textContent = new Date(
             transaction.date + "T00:00:00"
         ).toLocaleDateString("en-IN", {
+
             day: "numeric",
+
             month: "short",
+
             year: "numeric"
         });
 
         details.append(title, date);
 
 
-        // Transaction amount
+        // Transaction amount.
 
-        const amount = document.createElement("span");
+        const amount =
+            document.createElement("span");
 
-        amount.className = "transaction-amount " +
+        amount.className =
+            "transaction-amount " +
             (isIncome ? "positive" : "negative");
 
         amount.textContent =
@@ -512,19 +862,35 @@ function renderTransactions() {
             formatCurrency(transaction.amount);
 
 
-        // Add transaction to list
+        // Add transaction to list.
 
-        item.append(iconContainer, details, amount);
+        item.append(
+            iconContainer,
+            details,
+            amount
+        );
 
         transactionList.appendChild(item);
-
     });
 
-    document.getElementById("showMoreButton").textContent =
-        showAllTransactions ? "Show less" : "Show all";
 
-    lucide.createIcons();
+    // Show all / Show less button.
 
+    if (showMoreButton) {
+
+        showMoreButton.style.display =
+            transactions.length > 5 ? "" : "none";
+
+        showMoreButton.textContent =
+            showAllTransactions
+                ? "Show less"
+                : "Show all";
+    }
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+    }
 }
 
 
@@ -532,14 +898,17 @@ function renderTransactions() {
 
 function openTransactionModal() {
 
-    document.getElementById("transactionModal").showModal();
-
+    document.getElementById(
+        "transactionModal"
+    ).showModal();
 }
+
 
 function closeTransactionModal() {
 
-    document.getElementById("transactionModal").close();
-
+    document.getElementById(
+        "transactionModal"
+    ).close();
 }
 
 
@@ -580,120 +949,880 @@ function updateCategoryOptions() {
 
     categories.forEach(category => {
 
-        const option = document.createElement("option");
+        const option =
+            document.createElement("option");
 
         option.value = category;
+
         option.textContent = category;
 
         categorySelect.appendChild(option);
-
     });
+}
 
+
+// ================= VALIDATE AMOUNT =================
+
+function isValidAmount(value) {
+
+    const amount = Number(value);
+
+    return /^\d+(\.\d{1,2})?$/.test(value) &&
+        Number.isFinite(amount) &&
+        amount > 0 &&
+        amount <= 1000000000;
 }
 
 
 // ================= SAVE TRANSACTION =================
 
-document.getElementById("transactionForm")
-    .addEventListener("submit", function (event) {
+async function saveTransaction(event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        const amount = Number(
-            document.getElementById("amount").value
+    const form = event.currentTarget;
+
+    const submitButton =
+        form.querySelector('button[type="submit"]');
+
+    const amount = document.getElementById(
+        "amount"
+    ).value.trim();
+
+
+    // Validate transaction amount.
+
+    if (!isValidAmount(amount)) {
+
+        alert("Please enter a valid amount.");
+
+        return;
+    }
+
+
+    // Prepare transaction payload.
+    // Send rupees to Flask, not paise.
+
+    const transaction = {
+
+        type: document.getElementById(
+            "transactionType"
+        ).value,
+
+        amount: amount,
+
+        category: document.getElementById(
+            "category"
+        ).value,
+
+        date: document.getElementById(
+            "transactionDate"
+        ).value,
+
+        payment_method: document.getElementById(
+            "paymentMethod"
+        ).value,
+
+        description: document.getElementById(
+            "description"
+        ).value.trim()
+    };
+
+    if (!transaction.date) {
+
+        alert("Please select a transaction date.");
+
+        return;
+    }
+
+    if (form.dataset.saving === "true") {
+        return;
+    }
+
+    form.dataset.saving = "true";
+
+    if (submitButton) {
+
+        submitButton.disabled = true;
+    }
+
+    try {
+
+        // Save transaction permanently in SQLite.
+
+        await apiRequest(
+            "/api/transactions",
+            "POST",
+            transaction
         );
 
-        const amountInPaise = Math.round(amount * 100);
 
-        if (
-            !Number.isSafeInteger(amountInPaise) ||
-            amountInPaise <= 0
-        ) {
-            alert("Please enter a valid amount.");
-            return;
-        }
-
-        const transaction = {
-
-            type: document.getElementById(
-                "transactionType"
-            ).value,
-
-            amount: amountInPaise,
-
-            category: document.getElementById(
-                "category"
-            ).value,
-
-            date: document.getElementById(
-                "transactionDate"
-            ).value,
-
-            paymentMethod: document.getElementById(
-                "paymentMethod"
-            ).value,
-
-            description: document.getElementById(
-                "description"
-            ).value.trim()
-
-        };
-
-        transactions.push(transaction);
-
-        updateDashboard();
+        // Reset form after successful save.
 
         closeTransactionModal();
 
-        this.reset();
+        form.reset();
 
         updateCategoryOptions();
 
         setDefaultDate();
 
-    });
+
+        // Retrieve latest values from database.
+
+        try {
+
+            await loadDashboardData();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Transaction saved. Please refresh the dashboard."
+            );
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to save transaction:",
+            error
+        );
+
+        alert(error.message);
+
+    } finally {
+
+        form.dataset.saving = "false";
+
+        if (submitButton) {
+
+            submitButton.disabled = false;
+        }
+    }
+}
 
 
-// ================= SHOW ALL TRANSACTIONS =================
+// ================= SAVE MONTHLY BUDGET =================
 
-document.getElementById("showMoreButton")
-    .addEventListener("click", function () {
+async function saveBudget(amount) {
 
-        showAllTransactions = !showAllTransactions;
+    await apiRequest(
 
-        renderTransactions();
+        "/api/budget",
 
-    });
+        "PUT",
+
+        {
+            amount: amount
+        }
+    );
+}
 
 
-// ================= CATEGORY CHANGE =================
-
-document.getElementById("transactionType")
-    .addEventListener("change", updateCategoryOptions);
+// ================= EDIT MONTHLY BUDGET =================
 
 
-// ================= DEFAULT DATE =================
+// ================= BUDGET MODAL =================
+
+let isSavingBudget = false;
+let budgetToastTimer;
+
+
+// Open budget modal
+
+function editBudget() {
+
+    if (isSavingBudget) {
+        return;
+    }
+
+    const modal = document.getElementById("budgetModal");
+
+    const budgetInput =
+        document.getElementById("budgetInput");
+
+    const isEditing = monthlyBudget > 0;
+
+
+    // Update modal title.
+
+    setText(
+        "budgetModalTitle",
+        isEditing
+            ? "Edit Monthly Budget"
+            : "Set Monthly Budget"
+    );
+
+
+    // Update save button text.
+
+    setText(
+        "budgetSaveButton",
+        isEditing
+            ? "Update Budget"
+            : "Save Budget"
+    );
+
+
+    // Display current financial values.
+
+    setText(
+        "modalCurrentBudget",
+        formatCurrency(monthlyBudget)
+    );
+
+    setText(
+        "modalMonthlySpent",
+        formatCurrency(monthlyExpenses)
+    );
+
+
+    // Populate existing budget when editing.
+
+    budgetInput.value = isEditing
+        ? monthlyBudget / 100
+        : "";
+
+
+    // Clear previous errors.
+
+    hideBudgetError();
+
+
+    // Update live preview.
+
+    updateBudgetPreview();
+
+
+    // Open centered modal.
+
+    if (!modal.open) {
+
+        modal.showModal();
+    }
+
+    budgetInput.focus();
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+    }
+}
+
+
+// Close budget modal
+
+function closeBudgetModal() {
+
+    if (isSavingBudget) {
+        return;
+    }
+
+    document.getElementById("budgetModal").close();
+
+    hideBudgetError();
+}
+
+
+// ================= LIVE BUDGET PREVIEW =================
+
+function updateBudgetPreview() {
+
+    const input = document.getElementById("budgetInput");
+
+    const preview =
+        document.getElementById("budgetPreview");
+
+    const progress =
+        document.getElementById("previewProgress");
+
+    const saveButton =
+        document.getElementById("budgetSaveButton");
+
+
+    const inputValue = input.value.trim();
+
+    const valid = isValidAmount(inputValue);
+
+
+    // Disable save button for invalid amounts.
+
+    saveButton.disabled = !valid || isSavingBudget;
+
+
+    // Handle empty or invalid input.
+
+    if (!valid) {
+
+        setText("previewRemaining", "₹0");
+
+        setText(
+            "previewUtilization",
+            "Enter a valid budget amount"
+        );
+
+        progress.style.width = "0%";
+
+        preview.classList.remove("over-budget");
+
+        return;
+    }
+
+
+    // Convert rupees to paise for calculations.
+
+    const newBudget = Math.round(
+        Number(inputValue) * 100
+    );
+
+    const remaining = newBudget - monthlyExpenses;
+
+    const percentage = Math.round(
+        (monthlyExpenses / newBudget) * 100
+    );
+
+
+    // Update remaining budget.
+
+    setText(
+        "previewRemaining",
+        formatCurrency(remaining)
+    );
+
+
+    // Update progress bar.
+
+    progress.style.width =
+        Math.min(percentage, 100) + "%";
+
+
+    // Update utilization text.
+
+    setText(
+        "previewUtilization",
+        percentage + "% budget utilized"
+    );
+
+
+    // Apply warning design when over budget.
+
+    preview.classList.toggle(
+        "over-budget",
+        remaining < 0
+    );
+
+    hideBudgetError();
+}
+
+
+// ================= BUDGET VALIDATION ERROR =================
+
+function showBudgetError(message) {
+
+    const errorElement =
+        document.getElementById("budgetError");
+
+    errorElement.textContent = message;
+
+    errorElement.hidden = false;
+}
+
+
+function hideBudgetError() {
+
+    const errorElement =
+        document.getElementById("budgetError");
+
+    errorElement.textContent = "";
+
+    errorElement.hidden = true;
+}
+
+
+// ================= SAVE BUDGET FORM =================
+
+async function handleBudgetSubmit(event) {
+
+    event.preventDefault();
+
+    if (isSavingBudget) {
+        return;
+    }
+
+    const amount = document.getElementById(
+        "budgetInput"
+    ).value.trim();
+
+    const saveButton =
+        document.getElementById("budgetSaveButton");
+
+    const isEditing = monthlyBudget > 0;
+
+
+    // Validate amount.
+
+    if (!isValidAmount(amount)) {
+
+        showBudgetError(
+            "Please enter a valid budget amount."
+        );
+
+        return;
+    }
+
+
+    isSavingBudget = true;
+
+    saveButton.disabled = true;
+
+    saveButton.textContent = "Saving...";
+
+    hideBudgetError();
+
+
+    try {
+
+        // Save budget permanently into SQLite.
+
+        await saveBudget(amount);
+
+
+        // Close modal after successful save.
+
+        document.getElementById(
+            "budgetModal"
+        ).close();
+
+
+        // Reload dashboard from database.
+
+        try {
+
+            await loadDashboardData();
+
+            showBudgetToast(
+                isEditing
+                    ? "Budget updated successfully!"
+                    : "Monthly budget created successfully!"
+            );
+
+        } catch (refreshError) {
+
+            console.error(refreshError);
+
+            showBudgetToast(
+                "Budget saved. Please refresh the dashboard."
+            );
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to save budget:",
+            error
+        );
+
+        showBudgetError(error.message);
+
+    } finally {
+
+        isSavingBudget = false;
+
+        saveButton.textContent =
+            monthlyBudget > 0
+                ? "Update Budget"
+                : "Save Budget";
+
+        updateBudgetPreview();
+    }
+}
+
+
+// ================= SUCCESS NOTIFICATION =================
+
+function showBudgetToast(message) {
+
+    const toast =
+        document.getElementById("budgetToast");
+
+    setText(
+        "budgetToastMessage",
+        message
+    );
+
+    toast.classList.add("show");
+
+    clearTimeout(budgetToastTimer);
+
+    budgetToastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3500);
+}
+
+
+
+// ================= DEFAULT TRANSACTION DATE =================
 
 function setDefaultDate() {
 
-    // Fixed date for the December 2026 demo.
+    const dateInput =
+        document.getElementById("transactionDate");
 
-    document.getElementById("transactionDate").value =
-        "2026-12-19";
+    if (!dateInput) {
+        return;
+    }
 
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(
+        today.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        today.getDate()
+    ).padStart(2, "0");
+
+    dateInput.value = `${year}-${month}-${day}`;
 }
+
+
+// ================= UPDATE BUDGET CARD =================
+
+function updateBudgetCard() {
+
+    const hasBudget = monthlyBudget > 0;
+
+    const remaining = hasBudget
+        ? monthlyBudget - monthlyExpenses
+        : 0;
+
+    const percentage = hasBudget
+        ? Math.round(
+            (monthlyExpenses / monthlyBudget) * 100
+        )
+        : 0;
+
+
+    // Update financial values.
+
+    setText(
+        "monthlyBudget",
+        formatCurrency(monthlyBudget)
+    );
+
+    setText(
+        "budgetSpent",
+        formatCurrency(monthlyExpenses)
+    );
+
+    setText(
+        "budgetPercentage",
+        percentage + "%"
+    );
+
+    setText(
+        "remainingBudget",
+        formatCurrency(remaining)
+    );
+
+
+    // Update button text.
+
+    setText(
+        "budgetButtonText",
+        hasBudget
+            ? "Edit Budget"
+            : "Set Budget"
+    );
+
+
+    // Update remaining amount color.
+
+    const remainingElement =
+        document.getElementById("remainingBudget");
+
+    remainingElement.className =
+        remaining >= 0
+            ? "positive"
+            : "negative";
+
+
+    // Update status banner.
+
+    const banner =
+        document.getElementById("budgetStatusBanner");
+
+    let status;
+    let message;
+    let icon;
+
+
+    if (!hasBudget) {
+
+        status = "neutral";
+
+        message =
+            "Set a monthly budget to manage your expenses.";
+
+        icon = "info";
+
+    } else if (remaining < 0) {
+
+        status = "danger";
+
+        message =
+            "You have exceeded your monthly budget by " +
+            formatCurrency(Math.abs(remaining)) + ".";
+
+        icon = "alert-circle";
+
+    } else if (percentage >= 100) {
+
+        status = "warning";
+
+        message =
+            "You have used your entire monthly budget.";
+
+        icon = "alert-triangle";
+
+    } else if (percentage >= 80) {
+
+        status = "warning";
+
+        message =
+            "You are approaching your monthly budget limit.";
+
+        icon = "alert-triangle";
+
+    } else {
+
+        status = "success";
+
+        message =
+            "You're within your monthly budget.";
+
+        icon = "circle-check";
+    }
+
+
+    banner.className =
+        "budget-status-banner " + status;
+
+    setText(
+        "budgetStatusText",
+        message
+    );
+
+
+    // Replace status icon.
+
+    const oldIcon = document.getElementById(
+        "budgetStatusIcon"
+    );
+
+    if (oldIcon) {
+
+        const newIcon = document.createElement("i");
+
+        newIcon.id = "budgetStatusIcon";
+
+        newIcon.setAttribute(
+            "data-lucide",
+            icon
+        );
+
+        oldIcon.replaceWith(newIcon);
+    }
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+    }
+}
+
+
+// ================= INITIALIZE BUDGET EVENTS =================
+
+function initializeBudgetEvents() {
+
+    const budgetForm =
+        document.getElementById("budgetForm");
+
+    const budgetInput =
+        document.getElementById("budgetInput");
+
+    const budgetModal =
+        document.getElementById("budgetModal");
+
+
+    // Submit budget form.
+
+    budgetForm.addEventListener(
+        "submit",
+        handleBudgetSubmit
+    );
+
+
+    // Update preview while typing.
+
+    budgetInput.addEventListener(
+        "input",
+        updateBudgetPreview
+    );
+
+
+    // Close modal when clicking outside.
+
+    budgetModal.addEventListener(
+        "click",
+        function (event) {
+
+            if (event.target === budgetModal) {
+
+                const rect =
+                    budgetModal.getBoundingClientRect();
+
+                const clickedOutside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (clickedOutside) {
+
+                    closeBudgetModal();
+                }
+            }
+        }
+    );
+
+
+    // Prevent closing while saving.
+
+    budgetModal.addEventListener(
+        "cancel",
+        function (event) {
+
+            if (isSavingBudget) {
+
+                event.preventDefault();
+            }
+        }
+    );
+}
+
+
 
 
 // ================= INITIALIZE DASHBOARD =================
 
-document.addEventListener("DOMContentLoaded", function () {
+async function initializeDashboard() {
 
-    lucide.createIcons();
+    initializeBudgetEvents();
 
-    updateCategoryOptions();
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+    }
+
+
+    // Transaction form submit event.
+
+    const transactionForm =
+        document.getElementById("transactionForm");
+
+    if (transactionForm) {
+
+        transactionForm.addEventListener(
+            "submit",
+            saveTransaction
+        );
+    }
+
+
+    // Show all transactions event.
+
+    const showMoreButton =
+        document.getElementById("showMoreButton");
+
+    if (showMoreButton) {
+
+        showMoreButton.addEventListener(
+            "click",
+            function () {
+
+                showAllTransactions =
+                    !showAllTransactions;
+
+                renderTransactions();
+            }
+        );
+    }
+
+
+    // Transaction type change event.
+
+    const transactionType =
+        document.getElementById("transactionType");
+
+    if (transactionType) {
+
+        transactionType.addEventListener(
+            "change",
+            updateCategoryOptions
+        );
+
+        updateCategoryOptions();
+    }
+
+
+    // Set today's date.
 
     setDefaultDate();
 
+
+    // Initially display zero values.
+
     updateDashboard();
 
-});
+
+    // Retrieve actual saved data from SQLite.
+
+    try {
+
+        await loadDashboardData();
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load dashboard:",
+            error
+        );
+
+        alert(
+            "Unable to load dashboard data. " +
+            error.message
+        );
+    }
+}
+
+
+// ================= PAGE LOAD =================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeDashboard
+    );
+
+} else {
+
+    initializeDashboard();
+}

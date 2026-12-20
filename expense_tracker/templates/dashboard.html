@@ -1,382 +1,903 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Expense Tracker | Dashboard</title>
 
-    <!-- Dashboard CSS -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='dashboard.css') }}">
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet">
+    <!-- ================= DASHBOARD CSS ================= -->
 
-    <!-- Chart.js -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v='2') }}">
+
+
+    <!-- ================= GOOGLE FONT ================= -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+    <!-- ================= CHART.JS ================= -->
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-    <!-- Lucide Icons -->
+
+    <!-- ================= LUCIDE ICONS ================= -->
+
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
 </head>
 
 <body>
 
-<div class="dashboard-container">
+    <div class="dashboard-container">
 
-    <!-- ================= SIDEBAR ================= -->
 
-    <aside class="sidebar">
+        <!-- ================= SIDEBAR ================= -->
 
-        <div class="profile-avatar">
-            {{ user_name[0] | upper }}
-        </div>
+        <aside class="sidebar">
 
-        <nav class="navigation">
+            <!-- User profile avatar -->
 
-            <a href="#dashboard" class="nav-item active"
-               title="Dashboard" aria-label="Dashboard">
-                <i data-lucide="layout-dashboard"></i>
-            </a>
+            <div class="profile-avatar">
 
-            <button class="nav-item"
-                    onclick="openTransactionModal()"
-                    title="Add Transaction"
+                {{ (user_name or 'User')[0] | upper }}
+
+            </div>
+
+
+            <!-- Navigation -->
+
+            <nav class="navigation">
+
+                <!-- Dashboard -->
+
+                <a href="#dashboard" class="nav-item active" title="Dashboard" aria-label="Dashboard">
+
+                    <i data-lucide="layout-dashboard"></i>
+
+                </a>
+
+
+                <!-- Add transaction -->
+
+                <button type="button" class="nav-item" onclick="openTransactionModal()" title="Add Transaction"
                     aria-label="Add Transaction">
-                <i data-lucide="wallet"></i>
-            </button>
 
-            <a href="#overview" class="nav-item"
-               title="Analytics" aria-label="Analytics">
-                <i data-lucide="chart-pie"></i>
+                    <i data-lucide="wallet"></i>
+
+                </button>
+
+
+                <!-- Analytics -->
+
+                <a href="#overview" class="nav-item" title="Analytics" aria-label="Analytics">
+
+                    <i data-lucide="chart-pie"></i>
+
+                </a>
+
+
+                <!-- Transactions -->
+
+                <a href="#transactions" class="nav-item" title="Transactions" aria-label="Transactions">
+
+                    <i data-lucide="arrow-left-right"></i>
+
+                </a>
+
+            </nav>
+
+
+            <!-- Logout -->
+
+            <a href="{{ url_for('logout') }}" class="nav-item logout" title="Logout" aria-label="Logout">
+
+                <i data-lucide="log-out"></i>
+
             </a>
 
-            <a href="#transactions" class="nav-item"
-               title="Transactions" aria-label="Transactions">
-                <i data-lucide="arrow-left-right"></i>
-            </a>
-
-        </nav>
-
-        <a href="{{ url_for('logout') }}"
-           class="nav-item logout"
-           title="Logout" aria-label="Logout">
-            <i data-lucide="log-out"></i>
-        </a>
-
-    </aside>
+        </aside>
 
 
-    <!-- ================= MAIN CONTENT ================= -->
 
-    <main class="main-content" id="dashboard">
+        <!-- ================= MAIN CONTENT ================= -->
 
-        <header class="dashboard-header">
-
-            <div>
-                <p class="subtitle">Personal Finance Dashboard</p>
-                <h1>Welcome back, {{ user_name }}!</h1>
-            </div>
-
-            <div class="month-label">
-                <i data-lucide="calendar"></i>
-                December 2026
-            </div>
-
-        </header>
+        <main class="main-content" id="dashboard">
 
 
-        <!-- ================= SUMMARY CARDS ================= -->
+            <!-- ================= DASHBOARD HEADER ================= -->
 
-        <section class="summary-grid">
+            <header class="dashboard-header">
 
-            <!-- Budget Card -->
+                <div>
 
-            <div class="card budget-card">
+                    <p class="subtitle">
+                        Personal Finance Dashboard
+                    </p>
 
-                <div class="card-header">
-                    <h3>Monthly Budget</h3>
-                    <span class="muted">December</span>
+                    <h1>
+                        Welcome back, {{ user_name }}!
+                    </h1>
+
                 </div>
 
-                <div class="budget-content">
 
-                    <div class="doughnut-container">
+                <!-- Current month and year -->
 
-                        <canvas id="budgetChart"></canvas>
+                <div class="month-label">
 
-                        <div class="chart-center">
-                            <strong id="budgetPercentage">72%</strong>
-                            <span>Used</span>
+                    <i data-lucide="calendar"></i>
+
+                    <span id="currentMonthYear"></span>
+
+                </div>
+
+            </header>
+
+
+
+            <!-- ================= SUMMARY CARDS ================= -->
+
+            <section class="summary-grid">
+
+
+                <!-- ================= MONTHLY BUDGET CARD ================= -->
+
+
+                <!-- ================= MONTHLY BUDGET CARD ================= -->
+
+                <div class="card budget-card">
+
+                    <div class="card-header budget-card-header">
+
+                        <h3>Monthly Budget</h3>
+
+                        <div class="budget-header-actions">
+
+                            <span class="muted" id="currentBudgetMonth"></span>
+
+                            <button type="button" class="budget-edit-button" onclick="editBudget()">
+
+                                <i data-lucide="pencil"></i>
+
+                                <span id="budgetButtonText">
+                                    Set Budget
+                                </span>
+
+                            </button>
+
                         </div>
 
                     </div>
 
-                    <div class="budget-details">
 
-                        <h2 id="budgetSpent">₹18,000</h2>
+                    <div class="budget-content">
 
-                        <p>of ₹25,000 monthly budget</p>
+                        <!-- Doughnut Chart -->
 
-                        <span class="positive" id="remainingBudget">
-                            ₹7,000 remaining
+                        <div class="doughnut-container">
+
+                            <canvas id="budgetChart"></canvas>
+
+                            <div class="chart-center">
+
+                                <strong id="budgetPercentage">0%</strong>
+
+                                <span>Used</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Budget Details -->
+
+                        <div class="budget-details">
+
+                            <div class="budget-total">
+
+                                <span class="budget-label">
+                                    Total budget
+                                </span>
+
+                                <h2 id="monthlyBudget">₹0</h2>
+
+                            </div>
+
+
+                            <div class="budget-detail-row">
+
+                                <span>Spent</span>
+
+                                <strong id="budgetSpent">₹0</strong>
+
+                            </div>
+
+
+                            <div class="budget-detail-row">
+
+                                <span>Remaining</span>
+
+                                <strong class="positive" id="remainingBudget">
+                                    ₹0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Budget Status Banner -->
+
+                    <div class="budget-status-banner neutral" id="budgetStatusBanner">
+
+                        <i data-lucide="info" id="budgetStatusIcon"></i>
+
+                        <span id="budgetStatusText">
+                            Set a monthly budget to manage your expenses.
                         </span>
 
                     </div>
 
                 </div>
 
-            </div>
 
 
-            <!-- Total Balance Card -->
+                <!-- ================= TOTAL BALANCE CARD ================= -->
 
-            <div class="card balance-card">
+                <div class="card balance-card">
 
-                <h3>Total Balance</h3>
+                    <h3>Total Balance</h3>
 
-                <h2 class="balance-amount" id="totalBalance">
-                    ₹32,000
-                </h2>
 
-                <div class="balance-details">
+                    <!-- Total balance -->
 
-                    <div>
-                        <p>Total Income</p>
-                        <strong class="positive" id="totalIncome">
-                            +₹50,000
-                        </strong>
+                    <h2 class="balance-amount" id="totalBalance">
+
+                        ₹0
+
+                    </h2>
+
+
+                    <div class="balance-details">
+
+
+                        <!-- Total income -->
+
+                        <div>
+
+                            <p>Total Income</p>
+
+                            <strong class="positive" id="totalIncome">
+
+                                ₹0
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- Total expenses -->
+
+                        <div>
+
+                            <p>Total Expenses</p>
+
+                            <strong class="negative" id="totalExpenses">
+
+                                ₹0
+
+                            </strong>
+
+                        </div>
+
                     </div>
 
-                    <div>
-                        <p>Total Expenses</p>
-                        <strong class="negative" id="totalExpenses">
-                            -₹18,000
-                        </strong>
+                </div>
+
+            </section>
+
+
+
+            <!-- ================= CATEGORY CARDS ================= -->
+
+            <section class="category-grid">
+
+
+                <!-- Rent -->
+
+                <div class="category-card rent-card">
+
+                    <div class="category-icon">
+
+                        <i data-lucide="house"></i>
+
                     </div>
 
+                    <h2 id="rentAmount">
+                        ₹0
+                    </h2>
+
+                    <p>Rent</p>
+
                 </div>
 
-            </div>
-
-        </section>
 
 
-        <!-- ================= CATEGORY CARDS ================= -->
+                <!-- Transport -->
 
-        <section class="category-grid">
+                <div class="category-card transport-card">
 
-            <div class="category-card rent-card">
+                    <div class="category-icon">
 
-                <div class="category-icon">
-                    <i data-lucide="house"></i>
+                        <i data-lucide="car"></i>
+
+                    </div>
+
+                    <h2 id="transportAmount">
+                        ₹0
+                    </h2>
+
+                    <p>Transport</p>
+
                 </div>
 
-                <h2 id="rentAmount">₹10,000</h2>
-                <p>Rent</p>
 
-            </div>
 
-            <div class="category-card transport-card">
+                <!-- Health -->
 
-                <div class="category-icon">
-                    <i data-lucide="car"></i>
+                <div class="category-card health-card">
+
+                    <div class="category-icon">
+
+                        <i data-lucide="heart-pulse"></i>
+
+                    </div>
+
+                    <h2 id="healthAmount">
+                        ₹0
+                    </h2>
+
+                    <p>Health</p>
+
                 </div>
 
-                <h2 id="transportAmount">₹2,500</h2>
-                <p>Transport</p>
 
-            </div>
 
-            <div class="category-card health-card">
+                <!-- Groceries -->
 
-                <div class="category-icon">
-                    <i data-lucide="heart-pulse"></i>
+                <div class="category-card grocery-card">
+
+                    <div class="category-icon">
+
+                        <i data-lucide="shopping-basket"></i>
+
+                    </div>
+
+                    <h2 id="groceriesAmount">
+                        ₹0
+                    </h2>
+
+                    <p>Groceries</p>
+
                 </div>
 
-                <h2 id="healthAmount">₹1,500</h2>
-                <p>Health</p>
+            </section>
 
-            </div>
 
-            <div class="category-card grocery-card">
 
-                <div class="category-icon">
-                    <i data-lucide="shopping-basket"></i>
+            <!-- ================= FINANCIAL OVERVIEW ================= -->
+
+            <section class="card overview-card" id="overview">
+
+                <div class="card-header">
+
+                    <h3>Financial Overview</h3>
+
+                    <span class="muted">
+                        Last 6 months
+                    </span>
+
                 </div>
 
-                <h2 id="groceriesAmount">₹4,000</h2>
-                <p>Groceries</p>
 
-            </div>
+                <!-- Dynamic financial chart -->
 
-        </section>
+                <div class="overview-chart">
 
+                    <canvas id="overviewChart"></canvas>
 
-        <!-- ================= OVERVIEW CHART ================= -->
+                </div>
 
-        <section class="card overview-card" id="overview">
+            </section>
 
-            <div class="card-header">
-                <h3>Financial Overview</h3>
-                <span class="muted">Last 6 months</span>
-            </div>
-
-            <div class="overview-chart">
-                <canvas id="overviewChart"></canvas>
-            </div>
-
-        </section>
-
-    </main>
+        </main>
 
 
-    <!-- ================= RIGHT PANEL ================= -->
 
-    <aside class="right-panel">
+        <!-- ================= RIGHT PANEL ================= -->
 
-        <h2>My Wallet</h2>
+        <aside class="right-panel">
 
-        <div class="wallet-header">
-            <span>Personal Wallet</span>
-            <i data-lucide="wallet"></i>
-        </div>
+            <h2>My Wallet</h2>
 
-        <div class="wallet-card">
 
-            <div class="wallet-top">
-                <span>EXPENSE TRACKER</span>
-                <i data-lucide="contactless"></i>
-            </div>
+            <!-- Wallet header -->
 
-            <div>
-                <p>Available Balance</p>
-                <h2 id="walletBalance">₹32,000</h2>
-            </div>
+            <div class="wallet-header">
 
-            <div class="wallet-bottom">
-                <span>{{ user_name | upper }}</span>
+                <span>Personal Wallet</span>
+
                 <i data-lucide="wallet"></i>
+
             </div>
 
-        </div>
-
-        <button class="add-transaction-btn"
-                onclick="openTransactionModal()">
-
-            <i data-lucide="plus"></i>
-            Add Transaction
-
-        </button>
 
 
-        <!-- Recent Transactions -->
+            <!-- ================= WALLET CARD ================= -->
 
-        <section class="transactions-section" id="transactions">
+            <div class="wallet-card">
 
-            <div class="card-header">
-                <h3>Recent Transactions</h3>
 
-                <button class="text-button" id="showMoreButton">
-                    Show all
-                </button>
+                <!-- Wallet top section -->
+
+                <div class="wallet-top">
+
+                    <span>EXPENSE TRACKER</span>
+
+                    <i data-lucide="contactless"></i>
+
+                </div>
+
+
+                <!-- Available balance -->
+
+                <div>
+
+                    <p>Available Balance</p>
+
+                    <h2 id="walletBalance">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <!-- Logged-in user name -->
+
+                <div class="wallet-bottom">
+
+                    <span>
+                        {{ user_name | upper }}
+                    </span>
+
+                    <i data-lucide="wallet"></i>
+
+                </div>
+
             </div>
 
-            <div id="transactionList">
-                <!-- Transactions generated using JavaScript -->
-            </div>
-
-        </section>
-
-    </aside>
-
-</div>
 
 
-<!-- ================= ADD TRANSACTION MODAL ================= -->
+            <!-- ================= ADD TRANSACTION BUTTON ================= -->
 
-<dialog class="modal" id="transactionModal">
+            <button type="button" class="add-transaction-btn" onclick="openTransactionModal()">
 
-    <div class="modal-content">
+                <i data-lucide="plus"></i>
 
-        <div class="card-header">
-
-            <h2>Add Transaction</h2>
-
-            <button type="button" class="close-button"
-                    onclick="closeTransactionModal()"
-                    aria-label="Close">
-
-                <i data-lucide="x"></i>
+                Add Transaction
 
             </button>
 
-        </div>
-
-        <form id="transactionForm">
-
-            <label for="transactionType">Transaction Type</label>
-
-            <select id="transactionType" required>
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
-            </select>
 
 
-            <label for="amount">Amount (₹)</label>
+            <!-- ================= RECENT TRANSACTIONS ================= -->
 
-            <input type="number" id="amount"
-                   placeholder="Enter amount"
-                   min="0.01" step="0.01" required>
+            <section class="transactions-section" id="transactions">
 
+                <div class="card-header">
 
-            <label for="category">Category</label>
+                    <h3>Recent Transactions</h3>
 
-            <select id="category" required></select>
+                    <button type="button" class="text-button" id="showMoreButton" style="display: none;">
 
+                        Show all
 
-            <label for="transactionDate">Date</label>
+                    </button>
 
-            <input type="date" id="transactionDate"
-                   min="2026-12-01" max="2026-12-31"
-                   required>
+                </div>
 
 
-            <label for="paymentMethod">Payment Method</label>
+                <!-- Transactions loaded from SQLite using JavaScript -->
 
-            <select id="paymentMethod">
-                <option>UPI</option>
-                <option>Cash</option>
-                <option>Credit Card</option>
-                <option>Debit Card</option>
-                <option>Bank Transfer</option>
-            </select>
+                <div id="transactionList">
 
+                    <p class="empty-state" style="text-align: center;
+                              color: #a5a5a5;
+                              padding: 24px 0;">
 
-            <label for="description">Description</label>
+                        No transactions yet
 
-            <textarea id="description" rows="3"
-                      maxlength="150"
-                      placeholder="Enter description (optional)"></textarea>
+                    </p>
 
+                </div>
 
-            <button type="submit" class="save-button">
-                Save Transaction
-            </button>
+            </section>
 
-        </form>
+        </aside>
 
     </div>
 
-</dialog>
 
 
-<!-- Dashboard JavaScript -->
+    <!-- ================= ADD TRANSACTION MODAL ================= -->
 
-<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <dialog class="modal" id="transactionModal">
+
+        <div class="modal-content">
+
+
+            <!-- Modal header -->
+
+            <div class="card-header">
+
+                <h2>Add Transaction</h2>
+
+                <button type="button" class="close-button" onclick="closeTransactionModal()" aria-label="Close">
+
+                    <i data-lucide="x"></i>
+
+                </button>
+
+            </div>
+
+
+
+            <!-- ================= TRANSACTION FORM ================= -->
+
+            <form id="transactionForm">
+
+
+                <!-- Transaction type -->
+
+                <label for="transactionType">
+
+                    Transaction Type
+
+                </label>
+
+                <select id="transactionType" name="transaction_type" required>
+
+                    <option value="expense">
+                        Expense
+                    </option>
+
+                    <option value="income">
+                        Income
+                    </option>
+
+                </select>
+
+
+
+                <!-- Amount -->
+
+                <label for="amount">
+
+                    Amount (₹)
+
+                </label>
+
+                <input type="number" id="amount" name="amount" placeholder="Enter amount" min="0.01" max="1000000000"
+                    step="0.01" required>
+
+
+
+                <!-- Category -->
+
+                <label for="category">
+
+                    Category
+
+                </label>
+
+                <select id="category" name="category" required>
+
+                    <!-- Categories generated using JavaScript -->
+
+                </select>
+
+
+
+                <!-- Transaction date -->
+
+                <label for="transactionDate">
+
+                    Date
+
+                </label>
+
+                <input type="date" id="transactionDate" name="transaction_date" required>
+
+
+
+                <!-- Payment method -->
+
+                <label for="paymentMethod">
+
+                    Payment Method
+
+                </label>
+
+                <select id="paymentMethod" name="payment_method">
+
+                    <option value="UPI">
+                        UPI
+                    </option>
+
+                    <option value="Cash">
+                        Cash
+                    </option>
+
+                    <option value="Credit Card">
+                        Credit Card
+                    </option>
+
+                    <option value="Debit Card">
+                        Debit Card
+                    </option>
+
+                    <option value="Bank Transfer">
+                        Bank Transfer
+                    </option>
+
+                </select>
+
+
+
+                <!-- Description -->
+
+                <label for="description">
+
+                    Description
+
+                </label>
+
+                <textarea id="description" name="description" rows="3" maxlength="150"
+                    placeholder="Enter description (optional)"></textarea>
+
+
+
+                <!-- Save transaction button -->
+
+                <button type="submit" class="save-button">
+
+                    Save Transaction
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ================= BUDGET MODAL ================= -->
+
+    <dialog class="budget-modal" id="budgetModal">
+
+        <div class="budget-modal-content">
+
+
+            <!-- Modal Header -->
+
+            <div class="budget-modal-header">
+
+                <div>
+
+                    <h2 id="budgetModalTitle">
+                        Set Monthly Budget
+                    </h2>
+
+                    <p>Manage your monthly spending limit.</p>
+
+                </div>
+
+                <button type="button" class="budget-close-button" onclick="closeBudgetModal()" aria-label="Close">
+
+                    <i data-lucide="x"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- Current Budget Summary -->
+
+            <div class="budget-modal-summary">
+
+                <div class="budget-summary-row">
+
+                    <span>Current budget</span>
+
+                    <strong id="modalCurrentBudget">
+                        ₹0
+                    </strong>
+
+                </div>
+
+                <div class="budget-summary-divider"></div>
+
+                <div class="budget-summary-row">
+
+                    <span>Spent this month</span>
+
+                    <strong id="modalMonthlySpent">
+                        ₹0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Budget Form -->
+
+            <form id="budgetForm">
+
+                <label for="budgetInput">
+                    New budget amount
+                </label>
+
+
+                <div class="budget-input-wrapper">
+
+                    <span class="currency-symbol">₹</span>
+
+                    <input type="number" id="budgetInput" placeholder="0.00" min="0.01" max="1000000000" step="0.01"
+                        required>
+
+                </div>
+
+
+                <!-- Validation Error -->
+
+                <p class="budget-error" id="budgetError" role="alert" hidden>
+                </p>
+
+
+                <!-- Live Budget Preview -->
+
+                <div class="budget-preview" id="budgetPreview">
+
+                    <p class="budget-preview-title">
+                        After updating your budget
+                    </p>
+
+                    <div class="budget-summary-row">
+
+                        <span>Remaining budget</span>
+
+                        <strong id="previewRemaining">
+                            ₹0
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Progress Bar -->
+
+                    <div class="budget-progress-track">
+
+                        <div class="budget-progress-fill" id="previewProgress">
+                        </div>
+
+                    </div>
+
+                    <p class="budget-utilization" id="previewUtilization">
+
+                        0% budget utilized
+
+                    </p>
+
+                </div>
+
+
+                <!-- Modal Footer -->
+
+                <div class="budget-modal-actions">
+
+                    <button type="button" class="budget-cancel-button" onclick="closeBudgetModal()">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit" class="budget-save-button" id="budgetSaveButton">
+
+                        Save Budget
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ================= SUCCESS NOTIFICATION ================= -->
+
+    <div class="budget-toast" id="budgetToast" role="status" aria-live="polite">
+
+        <i data-lucide="circle-check"></i>
+
+        <span id="budgetToastMessage">
+            Budget updated successfully!
+        </span>
+
+    </div>
+
+
+
+
+    <!-- ================= DASHBOARD JAVASCRIPT ================= -->
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+
+
+
+    <!-- ================= DYNAMIC MONTH AND YEAR ================= -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const today = new Date();
+
+
+            // Display current month and year.
+
+            const monthYear = today.toLocaleDateString(
+                "en-IN",
+                {
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+
+            // Display current month.
+
+            const month = today.toLocaleDateString(
+                "en-IN",
+                {
+                    month: "long"
+                }
+            );
+
+
+            document.getElementById(
+                "currentMonthYear"
+            ).textContent = monthYear;
+
+
+            document.getElementById(
+                "currentBudgetMonth"
+            ).textContent = month;
+
+        });
+
+    </script>
 
 </body>
 
