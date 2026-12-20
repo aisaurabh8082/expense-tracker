@@ -14,6 +14,24 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 from flask import session
 from werkzeug.security import check_password_hash
+from flask import (
+    Flask,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+    session
+)
+
+from database import (
+    get_db_connection,
+    initialize_database
+)
+
+from dashboard import dashboard_bp
+from transactions import transactions_bp
+from budget import budget_bp
 
 
 # Create the Flask application and tell it where static and template files live.
@@ -26,36 +44,20 @@ app = Flask(
 # Store secret-session data only with a key supplied by the environment.
 app.secret_key = os.environ["SECRET_KEY"]
 
+# Register dashboard blueprint
+app.register_blueprint(dashboard_bp)
 
-def get_db_connection():
-    """Open the SQLite database and return rows as named, dictionary-like objects."""
-    # Relative paths resolve the database beside the application's working directory.
-    conn = sqlite3.connect("database.db")
+app.register_blueprint(transactions_bp)
 
-    # sqlite3.Row lets code read fields by name instead of numeric column indexes.
-    conn.row_factory = sqlite3.Row
-    return conn
+app.register_blueprint(budget_bp)
 
+@app.route("/", methods=["GET"])
+def home():
 
-def create_table():
-    """Create the users table if it does not already exist."""
-    # Obtain a connection before issuing any SQL statements.
-    conn = get_db_connection()
+    if "user_id" in session:
+        return redirect(url_for("dashboard.dashboard"))
 
-    # CREATE TABLE IF NOT EXISTS makes startup safe on repeated application runs.
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            full_name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            mobile TEXT NOT NULL,
-            password_hash TEXT NOT NULL
-        )
-    """)
-
-    # Commit the schema change and release the database connection.
-    conn.commit()
-    conn.close()
+    return redirect(url_for("login"))
 
 
 @app.route("/login", methods=["GET"])
@@ -64,6 +66,7 @@ def login():
 
 @app.route("/login", methods=["POST"])
 def login_user():
+
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
 
@@ -80,6 +83,7 @@ def login_user():
             "SELECT * FROM users WHERE email = ?",
             (email,)
         ).fetchone()
+
     finally:
         conn.close()
 
@@ -90,27 +94,36 @@ def login_user():
         flash("Invalid email or password!")
         return redirect(url_for("login"))
 
-    # Create user session
+    # Create user session after successful validation
     session.clear()
+
     session["user_id"] = user["id"]
     session["full_name"] = user["full_name"]
     session["email"] = user["email"]
 
     # Navigate to dashboard
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("dashboard.dashboard"))
+
     
 @app.route("/register", methods=["GET"])
 def register():
     """Render the registration form for a browser's initial GET request."""
     return render_template("register.html")
 
-@app.route("/dashboard", methods=["GET"])
-def dashboard():
+# @app.route("/dashboard", methods=["GET"])
+# def dashboard():
 
-    if "user_id" not in session:
-        return redirect(url_for("login"))
+#     if "user_id" not in session:
+#         return redirect(url_for("login"))
 
-    return "Login successful! Welcome to Expense Tracker."
+#     return "Login successful! Welcome to Expense Tracker."
+
+@app.route("/logout", methods=["GET"])
+def logout():
+
+    session.clear()
+
+    return redirect(url_for("login"))
 
 
 @app.route("/register", methods=["POST"])
@@ -190,7 +203,7 @@ def register_user():
 # Run this block only when registration.py is executed directly, not when imported.
 if __name__ == "__main__":
     # Initialize the database schema before starting the web development server.
-    create_table()
+    initialize_database()
 
     # Debug mode enables automatic reload and a detailed development error page.
     app.run(debug=True)
