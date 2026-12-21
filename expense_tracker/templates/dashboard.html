@@ -47,7 +47,15 @@
                 <a href="{{ url_for('profile.profile') }}" class="profile-avatar" title="My Profile"
                     aria-label="My Profile">
 
+                    {% if profile_picture %}
+
+                    <img src="{{ url_for('static', filename=profile_picture) }}" alt="Profile picture">
+
+                    {% else %}
+
                     <i data-lucide="user-round"></i>
+
+                    {% endif %}
 
                 </a>
 

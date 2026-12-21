@@ -8,3 +8,4 @@ venv/
 .venv/
 .vscode/
 .idea/
+.static/uploads/profile_pictures/

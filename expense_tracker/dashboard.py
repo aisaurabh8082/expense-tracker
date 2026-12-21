@@ -1,53 +1,104 @@
+
 from flask import (
     Blueprint,
     render_template,
     session,
     redirect,
-    url_for
+    url_for,
+    jsonify,
+    request
 )
 
-from flask import jsonify
-from datetime import date
-from database import get_db_connection
-from flask import request
 from datetime import date, datetime
+from database import get_db_connection
 
-# Create dashboard blueprint
+
+# ================= DASHBOARD BLUEPRINT =================
+
 dashboard_bp = Blueprint("dashboard", __name__)
 
+
+# ================= DASHBOARD PAGE =================
 
 @dashboard_bp.route("/dashboard", methods=["GET"])
 def dashboard():
 
-    # Check whether the user is logged in
+    # Check whether the user is logged in.
+
     if "user_id" not in session:
 
         return redirect(url_for("login.login"))
 
-    # Get logged-in user's name
-    user_name = session.get("full_name", "User")
+
+    # Get logged-in user's ID.
+
+    user_id = session["user_id"]
+
+
+    # Fetch logged-in user's information from the database.
+
+    conn = get_db_connection()
+
+    try:
+
+        user = conn.execute("""
+            SELECT
+                full_name,
+                profile_picture
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+
+    finally:
+
+        conn.close()
+
+
+    # Redirect to login if the user does not exist.
+
+    if user is None:
+
+        session.clear()
+
+        return redirect(url_for("login.login"))
+
+
+    # Render dashboard with dynamic user information.
 
     return render_template(
         "dashboard.html",
-        user_name=user_name
+        user_name=user["full_name"],
+        profile_picture=user["profile_picture"]
     )
+
+
+# ================= DASHBOARD DATA API =================
 
 @dashboard_bp.route("/api/dashboard", methods=["GET"])
 def get_dashboard_data():
 
     # Check user authentication.
+
     if "user_id" not in session:
-        return jsonify({"error": "Unauthorized"}), 401
+
+        return jsonify({
+            "error": "Unauthorized"
+        }), 401
+
 
     user_id = session["user_id"]
 
+
     # Get selected month from frontend.
+
     selected_month = request.args.get(
         "month",
         date.today().strftime("%Y-%m")
     )
 
+
     # Validate selected month.
+
     try:
 
         month_date = datetime.strptime(
@@ -56,6 +107,7 @@ def get_dashboard_data():
         )
 
         if month_date.strftime("%Y-%m") != selected_month:
+
             raise ValueError("Invalid month format")
 
     except ValueError:
@@ -64,14 +116,20 @@ def get_dashboard_data():
             "error": "Invalid month. Use YYYY-MM format."
         }), 400
 
+
     month = month_date.month
+
     year = month_date.year
+
+
+    # Connect to the database.
 
     conn = get_db_connection()
 
     try:
 
-        # Get selected month's total income.
+        # ================= TOTAL INCOME =================
+
         income = conn.execute("""
             SELECT COALESCE(SUM(amount), 0)
             FROM transactions
@@ -81,7 +139,8 @@ def get_dashboard_data():
         """, (user_id, selected_month)).fetchone()[0]
 
 
-        # Get selected month's total expenses.
+        # ================= TOTAL EXPENSES =================
+
         expenses = conn.execute("""
             SELECT COALESCE(SUM(amount), 0)
             FROM transactions
@@ -91,7 +150,8 @@ def get_dashboard_data():
         """, (user_id, selected_month)).fetchone()[0]
 
 
-        # Get selected month's budget.
+        # ================= MONTHLY BUDGET =================
+
         budget_row = conn.execute("""
             SELECT amount
             FROM budgets
@@ -100,12 +160,14 @@ def get_dashboard_data():
             AND year = ?
         """, (user_id, month, year)).fetchone()
 
+
         monthly_budget = (
             budget_row["amount"] if budget_row else 0
         )
 
 
-        # Get selected month's expense categories.
+        # ================= EXPENSE CATEGORIES =================
+
         categories = conn.execute("""
             SELECT category, SUM(amount) AS total
             FROM transactions
@@ -116,7 +178,8 @@ def get_dashboard_data():
         """, (user_id, selected_month)).fetchall()
 
 
-        # Get selected month's transactions only.
+        # ================= MONTHLY TRANSACTIONS =================
+
         transactions = conn.execute("""
             SELECT *
             FROM transactions
@@ -126,7 +189,8 @@ def get_dashboard_data():
         """, (user_id, selected_month)).fetchall()
 
 
-        # Return selected month's dashboard data.
+        # ================= DASHBOARD RESPONSE =================
+
         return jsonify({
 
             "selected_month": selected_month,
@@ -164,6 +228,7 @@ def get_dashboard_data():
                 }
                 for row in transactions
             ]
+
         })
 
     finally:

@@ -1987,6 +1987,18 @@ a:focus-visible {
     background: rgba(223, 160, 237, 0.1);
 }
 
+.profile-avatar {
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
 #expenseCategoryEmpty[hidden],
 #expenseCategoryGrid[hidden],
 #viewCategoriesButton[hidden] {
