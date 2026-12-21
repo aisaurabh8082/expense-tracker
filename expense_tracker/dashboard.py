@@ -22,7 +22,7 @@ def dashboard():
     # Check whether the user is logged in
     if "user_id" not in session:
 
-        return redirect(url_for("login"))
+        return redirect(url_for("login.login"))
 
     # Get logged-in user's name
     user_name = session.get("full_name", "User")
