@@ -43,20 +43,57 @@
             <aside class="card profile-card">
 
                 <div class="avatar">
-                    <span id="profileInitials">{{ initials }}</span>
+
+                    <img id="profileImage"
+                        src="{{ url_for('static', filename=user.profile_picture) if user.profile_picture else '' }}"
+                        alt="Profile picture" {% if not user.profile_picture %}hidden{% endif %}>
+
+                    <span id="profileInitials" {% if user.profile_picture %}hidden{% endif %}>
+
+                        {{ initials }}
+
+                    </span>
+
                 </div>
 
                 <h2 id="profileName">{{ user.full_name }}</h2>
 
                 <p class="account-type">Personal Account</p>
 
-                <button class="secondary-button photo-button" type="button">
+                <div class="photo-actions">
 
-                    <i data-lucide="camera"></i>
+                    <!-- Hidden image input -->
 
-                    Change Photo
+                    <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
 
-                </button>
+                    <button class="secondary-button photo-button" id="changePhotoButton" type="button">
+
+                        <i data-lucide="camera"></i>
+
+                        Change Photo
+
+                    </button>
+
+                    <!-- Remove Photo button -->
+
+                    <button class="remove-photo-button" id="removePhotoButton" type="button" {% if not
+                        user.profile_picture %}hidden{% endif %}>
+
+                        <i data-lucide="trash-2"></i>
+
+                        Remove Photo
+
+                    </button>
+
+
+                    <!-- Supported image information -->
+
+                    <p class="photo-hint">
+
+                        JPG, PNG or WEBP. Max 5 MB.
+
+                    </p>
+                </div>
 
                 <div class="separator"></div>
 
