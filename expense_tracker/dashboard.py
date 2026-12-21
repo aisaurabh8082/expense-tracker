@@ -9,6 +9,8 @@ from flask import (
 from flask import jsonify
 from datetime import date
 from database import get_db_connection
+from flask import request
+from datetime import date, datetime
 
 # Create dashboard blueprint
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -30,94 +32,119 @@ def dashboard():
         user_name=user_name
     )
 
-
 @dashboard_bp.route("/api/dashboard", methods=["GET"])
 def get_dashboard_data():
 
+    # Check user authentication.
     if "user_id" not in session:
         return jsonify({"error": "Unauthorized"}), 401
 
     user_id = session["user_id"]
 
-    today = date.today()
+    # Get selected month from frontend.
+    selected_month = request.args.get(
+        "month",
+        date.today().strftime("%Y-%m")
+    )
+
+    # Validate selected month.
+    try:
+
+        month_date = datetime.strptime(
+            selected_month,
+            "%Y-%m"
+        )
+
+        if month_date.strftime("%Y-%m") != selected_month:
+            raise ValueError("Invalid month format")
+
+    except ValueError:
+
+        return jsonify({
+            "error": "Invalid month. Use YYYY-MM format."
+        }), 400
+
+    month = month_date.month
+    year = month_date.year
 
     conn = get_db_connection()
 
     try:
 
-        # Calculate total income
+        # Get selected month's total income.
         income = conn.execute("""
             SELECT COALESCE(SUM(amount), 0)
             FROM transactions
             WHERE user_id = ?
             AND transaction_type = 'income'
-        """, (user_id,)).fetchone()[0]
+            AND substr(transaction_date, 1, 7) = ?
+        """, (user_id, selected_month)).fetchone()[0]
 
-        # Calculate total expenses
+
+        # Get selected month's total expenses.
         expenses = conn.execute("""
             SELECT COALESCE(SUM(amount), 0)
             FROM transactions
             WHERE user_id = ?
             AND transaction_type = 'expense'
-        """, (user_id,)).fetchone()[0]
-
-        # Calculate current month's expenses
-        monthly_expenses = conn.execute("""
-            SELECT COALESCE(SUM(amount), 0)
-            FROM transactions
-            WHERE user_id = ?
-            AND transaction_type = 'expense'
             AND substr(transaction_date, 1, 7) = ?
-        """, (
-            user_id,
-            today.strftime("%Y-%m")
-        )).fetchone()[0]
+        """, (user_id, selected_month)).fetchone()[0]
 
-        # Get monthly budget
+
+        # Get selected month's budget.
         budget_row = conn.execute("""
             SELECT amount
             FROM budgets
             WHERE user_id = ?
             AND month = ?
             AND year = ?
-        """, (
-            user_id,
-            today.month,
-            today.year
-        )).fetchone()
+        """, (user_id, month, year)).fetchone()
 
         monthly_budget = (
             budget_row["amount"] if budget_row else 0
         )
 
-        # Calculate category-wise expenses
+
+        # Get selected month's expense categories.
         categories = conn.execute("""
             SELECT category, SUM(amount) AS total
             FROM transactions
             WHERE user_id = ?
             AND transaction_type = 'expense'
+            AND substr(transaction_date, 1, 7) = ?
             GROUP BY category
-        """, (user_id,)).fetchall()
+        """, (user_id, selected_month)).fetchall()
 
-        # Get all transactions
+
+        # Get selected month's transactions only.
         transactions = conn.execute("""
             SELECT *
             FROM transactions
             WHERE user_id = ?
+            AND substr(transaction_date, 1, 7) = ?
             ORDER BY transaction_date DESC, id DESC
-        """, (user_id,)).fetchall()
+        """, (user_id, selected_month)).fetchall()
 
+
+        # Return selected month's dashboard data.
         return jsonify({
+
+            "selected_month": selected_month,
+
             "total_income": income / 100,
+
             "total_expenses": expenses / 100,
+
             "total_balance": (income - expenses) / 100,
 
-            "monthly_expenses": monthly_expenses / 100,
+            "monthly_expenses": expenses / 100,
+
             "monthly_budget": monthly_budget / 100,
+
             "budget_is_set": budget_row is not None,
 
             "remaining_budget": (
-                (monthly_budget - monthly_expenses) / 100
+                (monthly_budget - expenses) / 100
                 if budget_row else 0
             ),
 
@@ -133,7 +160,6 @@ def get_dashboard_data():
                     "amount": row["amount"] / 100,
                     "category": row["category"],
                     "date": row["transaction_date"],
-                    "payment_method": row["payment_method"],
                     "description": row["description"]
                 }
                 for row in transactions
@@ -141,4 +167,5 @@ def get_dashboard_data():
         })
 
     finally:
+
         conn.close()

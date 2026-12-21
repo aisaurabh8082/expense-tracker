@@ -10,8 +10,12 @@ let transactions = [];
 
 let budgetChart;
 let overviewChart;
+
 let showAllTransactions = false;
 let showAllExpenseCategories = false;
+
+let selectedDashboardMonth = getCurrentMonth();
+let dashboardRequestId = 0;
 
 // ================= CATEGORY CONFIGURATION =================
 
@@ -101,10 +105,19 @@ async function apiRequest(url, method = "GET", body = null) {
 
 async function loadDashboardData() {
 
-    const data = await apiRequest("/api/dashboard");
+    const requestId = ++dashboardRequestId;
+    const month = selectedDashboardMonth;
+
+    const data = await apiRequest(
+        `/api/dashboard?month=${encodeURIComponent(month)}`
+    );
+
+    // Ignore outdated responses when switching months quickly.
+    if (requestId !== dashboardRequestId) {
+        return;
+    }
 
     // Convert API rupees into paise.
-
     monthlyBudget = Math.round(
         Number(data.monthly_budget || 0) * 100
     );
@@ -114,9 +127,7 @@ async function loadDashboardData() {
     );
 
     transactions = (data.transactions || []).map(transaction => ({
-
         ...transaction,
-
         amount: Math.round(
             Number(transaction.amount) * 100
         )
@@ -170,6 +181,9 @@ function getCurrentMonth() {
 
 // ================= CALCULATE DASHBOARD TOTALS =================
 
+
+// ================= CALCULATE DASHBOARD TOTALS =================
+
 function calculateTotals() {
 
     let income = 0;
@@ -194,12 +208,40 @@ function calculateTotals() {
     });
 
     return {
+
         income: income,
+
         expenses: expenses,
+
         balance: income - expenses,
+
         categories: categories
     };
 }
+
+
+// ================= CALCULATE MONTHLY CATEGORIES =================
+
+function calculateMonthlyCategories() {
+
+    const categories = Object.create(null);
+
+    transactions.forEach(transaction => {
+
+        if (
+            transaction.type === "expense" &&
+            transaction.date?.startsWith(selectedDashboardMonth)
+        ) {
+
+            categories[transaction.category] =
+                (categories[transaction.category] || 0)
+                + transaction.amount;
+        }
+    });
+
+    return categories;
+}
+
 
 
 // ================= CALCULATE MONTHLY CATEGORIES =================
@@ -235,7 +277,10 @@ function calculateMonthlyCategories() {
 
 // ================= DYNAMIC EXPENSE CATEGORIES =================
 
+
 function renderExpenseCategories() {
+
+    console.log("Rendering expense categories");
 
     const categoryGrid =
         document.getElementById("expenseCategoryGrid");
@@ -253,6 +298,14 @@ function renderExpenseCategories() {
         document.getElementById("expenseCategoryTitle");
 
 
+    // Verify category grid exists.
+
+    if (!categoryGrid) {
+        console.error("Expense category grid not found.");
+        return;
+    }
+
+
     // Default expense categories.
 
     const defaultCategories = [
@@ -263,23 +316,20 @@ function renderExpenseCategories() {
     ];
 
 
-    // Get current month's expenses.
+    // Get selected month's expenses.
 
-    // Get current month's expenses.
-
-    const monthlyCategories = calculateMonthlyCategories();
+    const monthlyCategories =
+        calculateMonthlyCategories();
 
 
     // Sort actual expenses by highest amount.
 
-    const sortedCategories = Object.entries(
-        monthlyCategories
-    )
+    const sortedCategories = Object.entries(monthlyCategories)
         .filter(([category, amount]) => amount > 0)
         .sort((a, b) => b[1] - a[1]);
 
 
-    // Fill remaining positions with default categories.
+    // Always maintain at least four categories.
 
     for (const category of defaultCategories) {
 
@@ -306,17 +356,19 @@ function renderExpenseCategories() {
     // Always display category grid.
 
     categoryGrid.hidden = false;
+    categoryGrid.style.display = "grid";
 
 
-    // Hide the previous empty state.
+    // Hide empty expense section.
 
     if (emptyState) {
 
         emptyState.hidden = true;
+        emptyState.style.display = "none";
     }
 
 
-    // Reset expanded state if required.
+    // Reset expanded state.
 
     if (sortedCategories.length <= 4) {
 
@@ -324,35 +376,48 @@ function renderExpenseCategories() {
     }
 
 
-    // Show View All only when more than four categories exist.
+    // Show View All button only when required.
 
-    viewButton.hidden = sortedCategories.length <= 4;
+    if (viewButton) {
 
-    viewButton.setAttribute(
-        "aria-expanded",
-        String(showAllExpenseCategories)
-    );
+        viewButton.hidden =
+            sortedCategories.length <= 4;
 
-
-    // Update section title.
-
-    categoryTitle.textContent = showAllExpenseCategories
-        ? "All Expense Categories"
-        : "Top Expense Categories";
+        viewButton.setAttribute(
+            "aria-expanded",
+            String(showAllExpenseCategories)
+        );
+    }
 
 
-    // Update button text.
+    // Update category section title.
 
-    viewButtonText.textContent = showAllExpenseCategories
-        ? "Show less"
-        : `View all (${sortedCategories.length})`;
+    if (categoryTitle) {
+
+        categoryTitle.textContent =
+            showAllExpenseCategories
+                ? "All Expense Categories"
+                : "Top Expense Categories";
+    }
+
+
+    // Update View All button text.
+
+    if (viewButtonText) {
+
+        viewButtonText.textContent =
+            showAllExpenseCategories
+                ? "Show less"
+                : `View all (${sortedCategories.length})`;
+    }
 
 
     // Select visible categories.
 
-    const visibleCategories = showAllExpenseCategories
-        ? sortedCategories
-        : sortedCategories.slice(0, 4);
+    const visibleCategories =
+        showAllExpenseCategories
+            ? sortedCategories
+            : sortedCategories.slice(0, 4);
 
 
     // Generate category cards.
@@ -361,12 +426,12 @@ function renderExpenseCategories() {
 
         const config = categoryConfig[category] ||
             categoryConfig.Other || {
-            icon: "wallet",
-            color: "#b5b5b5"
-        };
+                icon: "wallet",
+                color: "#b5b5b5"
+            };
 
 
-        // Create card.
+        // Create category card.
 
         const card = document.createElement("div");
 
@@ -384,7 +449,7 @@ function renderExpenseCategories() {
         iconContainer.className = "category-icon";
 
 
-        // Create icon.
+        // Create category icon.
 
         const icon = document.createElement("i");
 
@@ -419,17 +484,17 @@ function renderExpenseCategories() {
         );
 
         categoryGrid.appendChild(card);
-
     });
 
 
-    // Refresh icons.
+    // Refresh Lucide icons.
 
     if (typeof lucide !== "undefined") {
 
         lucide.createIcons();
     }
 }
+
 
 
 // ================= TOGGLE EXPENSE CATEGORIES =================
@@ -677,46 +742,24 @@ function getLastSixMonths() {
 
 function calculateMonthlyFinancialData() {
 
-    const months = getLastSixMonths();
+    const totals = calculateTotals();
 
-    const incomeData = new Array(6).fill(0);
-
-    const expenseData = new Array(6).fill(0);
-
-    transactions.forEach(transaction => {
-
-        const transactionMonth =
-            transaction.date.substring(0, 7);
-
-        const index = months.findIndex(
-            month => month.key === transactionMonth
-        );
-
-        if (index === -1) {
-            return;
-        }
-
-        // Chart values are displayed in rupees.
-
-        const amount = transaction.amount / 100;
-
-        if (transaction.type === "income") {
-
-            incomeData[index] += amount;
-
-        } else if (transaction.type === "expense") {
-
-            expenseData[index] += amount;
-        }
-    });
+    const monthDate = new Date(
+        `${selectedDashboardMonth}-01T00:00:00`
+    );
 
     return {
 
-        labels: months.map(month => month.label),
+        labels: [
+            monthDate.toLocaleDateString("en-IN", {
+                month: "short",
+                year: "numeric"
+            })
+        ],
 
-        incomeData: incomeData,
+        incomeData: [totals.income / 100],
 
-        expenseData: expenseData
+        expenseData: [totals.expenses / 100]
     };
 }
 
@@ -1919,6 +1962,7 @@ function initializeBudgetEvents() {
 
 // ================= INITIALIZE DASHBOARD =================
 
+
 async function initializeDashboard() {
 
     initializeBudgetEvents();
@@ -1984,29 +2028,7 @@ async function initializeDashboard() {
     setDefaultDate();
 
 
-    // Initially display zero values.
-
-    updateDashboard();
-
-
-    // Retrieve actual saved data from SQLite.
-
-    try {
-
-        await loadDashboardData();
-
-    } catch (error) {
-
-        console.error(
-            "Unable to load dashboard:",
-            error
-        );
-
-        alert(
-            "Unable to load dashboard data. " +
-            error.message
-        );
-    }
+    // Initialize month selector and load dashboard data.
 
     initializeMonthSelector();
 }
@@ -2092,11 +2114,41 @@ function initializeMonthSelector() {
 
     // Update selected month on dashboard.
 
-    function updateSelectedMonth() {
+    async function updateSelectedMonth() {
 
+        // Update selected month label.
         selectedMonthLabel.textContent =
             `${months[selectedMonth]} ${selectedYear}`;
 
+        // Convert selected month into YYYY-MM format.
+        selectedDashboardMonth =
+            `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}`;
+
+        // Reset expanded views.
+        showAllTransactions = false;
+        showAllExpenseCategories = false;
+
+        // Clear previous month's data.
+        transactions = [];
+        monthlyBudget = 0;
+        monthlyExpenses = 0;
+
+        updateDashboard();
+
+        // Retrieve selected month's data.
+        try {
+
+            await loadDashboardData();
+
+        } catch (error) {
+
+            console.error(
+                "Unable to load selected month:",
+                error
+            );
+
+            alert("Unable to load selected month's data.");
+        }
     }
 
 
