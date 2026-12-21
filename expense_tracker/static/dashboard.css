@@ -1986,3 +1986,9 @@ a:focus-visible {
 .current-month-btn:hover {
     background: rgba(223, 160, 237, 0.1);
 }
+
+#expenseCategoryEmpty[hidden],
+#expenseCategoryGrid[hidden],
+#viewCategoriesButton[hidden] {
+    display: none !important;
+}
