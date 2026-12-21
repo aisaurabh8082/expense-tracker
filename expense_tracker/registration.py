@@ -28,6 +28,7 @@ from dashboard import dashboard_bp
 from transactions import transactions_bp
 from budget import budget_bp
 from forgot_password import forgot_password_bp
+from profile import profile_bp
 
 
 # Initialize Flask application.
@@ -48,6 +49,7 @@ app.register_blueprint(dashboard_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(budget_bp)
 app.register_blueprint(forgot_password_bp)
+app.register_blueprint(profile_bp)
 
 
 # Application entry route.
