@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify OTP | Expense Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='forgot_password.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="brand">
+                <i data-lucide="wallet"></i>
+                Expense Tracker
+            </div>
+
+            <div class="icon-container">
+                <i data-lucide="shield-check"></i>
+            </div>
+
+            <h1>Verify Mobile Number</h1>
+
+            <p class="subtitle">
+                Enter the 6-digit verification code
+                for your registered mobile number.
+            </p>
+
+            <p class="registered-mobile">
+                +91 {{ mobile }}
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('forgot_password.verify_otp_submit') }}" method="POST">
+
+                <label for="otp">
+                    Verification Code
+                </label>
+
+                <input type="text" id="otp" name="otp" class="otp-input" placeholder="------" maxlength="6"
+                    pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required>
+
+                <p class="helper-text">
+                    OTP is valid for 5 minutes.
+                </p>
+
+                <button type="submit" class="primary-button">
+                    Verify OTP
+                    <i data-lucide="shield-check"></i>
+                </button>
+
+            </form>
+
+            <p class="helper-text">
+
+                Didn't receive OTP?
+
+                <a href="{{ url_for('forgot_password.forgot_password') }}">
+                    Request again
+                </a>
+
+            </p>
+
+            <a href="{{ url_for('forgot_password.forgot_password') }}" class="back-link">
+
+                <i data-lucide="arrow-left"></i>
+                Change Mobile Number
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons();
+        }
+    </script>
+
+</body>
+
+</html>

@@ -69,6 +69,19 @@ def initialize_database():
             )
         """)
 
+        # Password reset OTP table
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS password_reset_otps (
+                mobile TEXT PRIMARY KEY,
+                user_id INTEGER,
+                otp_hash TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                expires_at INTEGER NOT NULL,
+                attempts INTEGER DEFAULT 0,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        """)
+
         conn.commit()
 
     finally:
