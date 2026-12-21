@@ -44,7 +44,12 @@
 
             <div class="profile-avatar">
 
-                {{ (user_name or 'User')[0] | upper }}
+                <a href="{{ url_for('profile.profile') }}" class="profile-avatar" title="My Profile"
+                    aria-label="My Profile">
+
+                    <i data-lucide="user-round"></i>
+
+                </a>
 
             </div>
 
